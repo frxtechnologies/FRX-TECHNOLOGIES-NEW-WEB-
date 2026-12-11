@@ -3,9 +3,12 @@ export const SITE = {
   shortName: "FRX",
   // The canonical host. Vercel redirects the bare domain to www, so www is the address search engines should index.
   url: "https://www.frxtechnologies.com",
-  title: "FRX Technologies | AI, Software & Digital Experiences",
+  title: "FRX Technologies | Software Company in Lahore: AI & Custom Software",
   description:
-    "FRX Technologies is a software and technology company building custom software, AI automation, web experiences and digital products.",
+    "FRX Technologies is a software startup in Lahore building custom software, AI automation, websites and mobile apps that help businesses run better and grow.",
+  city: "Lahore",
+  country: "Pakistan",
+  countryCode: "PK",
   philosophy: "Build. Automate. Scale.",
   statement: "Building the technology behind modern businesses.",
 } as const;
@@ -40,6 +43,15 @@ export const FOUNDERS: {
     image: null,
   },
 ];
+
+/** The founders' public profile pages (/about/<slug>). Names and roles only: nothing biographical is invented. */
+export const FOUNDER_PROFILES = [
+  { slug: "feroze-mohiuddin", name: "Feroze Mohiuddin", first: "Feroze", role: "Founder & CEO", partner: "raaef-usman" },
+  { slug: "raaef-usman", name: "Raaef Usman", first: "Raaef", role: "Co-Founder & Director", partner: "feroze-mohiuddin" },
+] as const;
+
+export const founderSlug = (name: string) =>
+  FOUNDER_PROFILES.find((f) => f.name.toLowerCase() === name.trim().toLowerCase())?.slug ?? null;
 
 /** Only values that are true of FRX today. No invented client or revenue counts. */
 export const CAPABILITY_STATS = [

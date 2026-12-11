@@ -15,9 +15,9 @@ import { SITE } from "@/lib/site";
 import type { ReactNode } from "react";
 
 export const metadata = pageMetadata({
-  title: "About",
+  title: "About Us: Feroze Mohiuddin & Raaef Usman",
   description:
-    "Meet FRX Technologies, a software and technology company founded in 2026 by Feroze Mohiuddin and Raaef Usman: custom software, AI automation and digital products.",
+    "FRX Technologies is a software startup in Lahore founded in 2026 by Feroze Mohiuddin (Founder & CEO) and Raaef Usman (Co-Founder & Director).",
   path: "/about",
 });
 
@@ -58,7 +58,7 @@ export default async function AboutPage() {
       <PageIntro
         eyebrow="About FRX"
         title={about.lead}
-        lead="Founded in 2026 by Feroze Mohiuddin and Raaef Usman."
+        lead="A software startup in Lahore, founded in 2026 by Feroze Mohiuddin and Raaef Usman."
         art={
           <>
             <LaptopBuddy className="fxp-a fxp-a--laptop fxa-bob" />

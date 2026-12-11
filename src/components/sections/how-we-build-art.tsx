@@ -1,237 +1,264 @@
 /**
- * Illustrations for the "How we build" stages. Original SVG, 16:9, drawn for a navy blueprint panel in the
- * FRX sticker style (light cards, 3px ink outlines, the FRX blues). Strictly blue / white / navy / grey:
- * no yellow and no palette-accent token anywhere, so they look identical in every theme.
+ * Illustrations for the five "How we build" stages: product-style interface drawings in one consistent
+ * system (white surfaces, hairline borders, FRX blue, navy), so the section reads as one process rather
+ * than five unrelated pictures. Original SVG, 480×320.
  *
- * Each one is a handful of shapes. The classes `fxhb-draw` (stroke draws in) and `fxhb-pop` (rises into
- * place) are one-shot entrance animations staggered with `--d`; remounting the SVG (a `key` on the stage)
- * replays them. Nothing loops, so there is no ongoing cost; reduced motion shows the finished picture.
+ * Motion classes (see how-we-build.css) — all CSS, started when the stage scrolls into view:
+ *   hw-pop   rises into place      hw-draw  a line draws itself     (both once, staggered with --d)
+ *   hw-flow  data travels a line   hw-beat  a soft pulse            (loop, only while on screen)
  */
-const INK = "#0a0a0c";
-const CARD = "#f3f7ff";
-const BLUE = "#2f7bf0";
-const BLUE_D = "#045cec";
-const BLUE_L = "#8fc2ff";
-const GREY = "#c4cee2";
+const BLUE = "#2f6beb";
+const NAVY = "#14213d";
+const LINE = "#d5e0f7";
+const PALE = "#eef3fe";
+const SOFT = "#b9ccf8";
+const MUTE = "#8b99b5";
 
-const sw = { stroke: INK, strokeWidth: 3.5, strokeLinejoin: "round", strokeLinecap: "round" } as const;
-const pop = (d: number) => ({ className: "fxhb-pop", style: { "--d": `${d}s` } as React.CSSProperties });
+const d = (s: number) => ({ "--d": `${s}s` }) as React.CSSProperties;
+const FONT: React.CSSProperties = { fontFamily: "var(--fx-font-body)" };
 
-function Frame({ children, label }: { children: React.ReactNode; label: string }) {
+function Art({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <svg viewBox="0 0 640 360" className="fxhb-svg" role="img" aria-label={label}>
+    <svg viewBox="0 0 480 320" className="fxhw-svg" role="img" aria-label={label} focusable="false">
       {children}
     </svg>
   );
 }
 
-/** 1 — Build around the problem: a brief is read, requirements come out of it. */
-export function ArtProblem() {
+function Card({ x, y, w, h, fill = "#fff", stroke = LINE, r = 12 }: { x: number; y: number; w: number; h: number; fill?: string; stroke?: string; r?: number }) {
   return (
-    <Frame label="Illustration: a brief is examined and turned into clear requirements">
-      {/* the brief */}
-      <g {...pop(0)}>
-        <rect x="46" y="48" width="196" height="256" rx="16" fill={CARD} {...sw} />
-        <rect x="64" y="68" width="92" height="14" rx="7" fill={INK} />
-        <g strokeLinecap="round" strokeWidth="7">
-          <path d="M64 108h150" stroke={GREY} />
-          <path d="M64 130h120" stroke={GREY} />
-          <path d="M64 152h140" stroke={BLUE_D} opacity="0.85" />
-          <path d="M64 174h96" stroke={GREY} />
-          <path d="M64 196h132" stroke={GREY} />
-          <path d="M64 218h84" stroke={GREY} />
-        </g>
-        <rect x="64" y="248" width="70" height="26" rx="13" fill="none" stroke={BLUE_D} strokeWidth="3" strokeDasharray="5 6" />
-      </g>
-      {/* the magnifier */}
-      <g {...pop(0.25)}>
-        <circle cx="206" cy="168" r="46" fill="#fff" fillOpacity="0.18" stroke={INK} strokeWidth="5" />
-        <circle cx="206" cy="168" r="46" fill="none" stroke={BLUE_L} strokeWidth="2.5" />
-        <path d="M240 202l30 30" stroke={INK} strokeWidth="11" strokeLinecap="round" />
-        <path d="M240 202l30 30" stroke={BLUE} strokeWidth="5" strokeLinecap="round" />
-      </g>
-      {/* from the brief to the requirements */}
-      <path className="fxhb-draw" pathLength="1" d="M276 168C320 168 330 108 380 108M276 168H380M276 168C320 168 330 228 380 228" fill="none" stroke={BLUE_L} strokeWidth="4" strokeLinecap="round" strokeDasharray="1" style={{ "--d": "0.5s" } as React.CSSProperties} />
-      {[["Goal", 84], ["Users", 168], ["Process", 252]].map(([t, y], i) => (
-        <g key={String(t)} {...pop(0.7 + i * 0.12)}>
-          <rect x="380" y={Number(y) - 24 + 24 - 24} width="214" height="48" rx="24" fill={CARD} {...sw} />
-          <circle cx="408" cy={Number(y)} r="14" fill={BLUE} stroke={INK} strokeWidth="3" />
-          <path d={`M401 ${Number(y)}l5 5 9-10`} fill="none" stroke="#fff" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
-          <text x="436" y={Number(y) + 6} fontSize="19" fontWeight="800" fill={INK} style={{ fontFamily: "var(--fx-font-display)", textTransform: "uppercase", fontStretch: "75%" }}>{t}</text>
+    <>
+      <rect x={x} y={y + 5} width={w} height={h} rx={r} fill={NAVY} opacity="0.06" />
+      <rect x={x} y={y} width={w} height={h} rx={r} fill={fill} stroke={stroke} strokeWidth="1.5" />
+    </>
+  );
+}
+
+const Text = ({ x, y, children, size = 13, weight = 600, fill = NAVY, anchor }: { x: number; y: number; children: React.ReactNode; size?: number; weight?: number; fill?: string; anchor?: "middle" | "end" }) => (
+  <text x={x} y={y} fontSize={size} fontWeight={weight} fill={fill} textAnchor={anchor} style={FONT}>
+    {children}
+  </text>
+);
+
+/** 1 — Build around the problem: friction points are gathered and become one clear requirement. */
+function Discovery() {
+  const notes = [
+    { y: 40, t: "Typed in three places" },
+    { y: 128, t: "Enquiries get lost" },
+    { y: 216, t: "Reports take days" },
+  ];
+  return (
+    <Art label="Everyday problems in a business being traced into one clear requirement">
+      {notes.map((n, i) => (
+        <g key={n.t} className="hw-pop" style={d(i * 0.12)}>
+          <Card x={20} y={n.y} w={168} h={60} />
+          <circle cx={42} cy={n.y + 30} r="9" fill={PALE} stroke={BLUE} strokeWidth="1.5" />
+          <path d={`M42 ${n.y + 25}v6M42 ${n.y + 34.5}v.5`} stroke={BLUE} strokeWidth="2" strokeLinecap="round" />
+          <Text x={60} y={n.y + 28} size={12.5}>{n.t}</Text>
+          <rect x={60} y={n.y + 37} width={86 - i * 12} height="5" rx="2.5" fill={LINE} />
         </g>
       ))}
-    </Frame>
-  );
-}
-
-/** 2 — Keep systems useful: used features stay, unused ones are a cost. */
-export function ArtUseful() {
-  const bars: [number, number, boolean][] = [[78, 150, true], [140, 96, true], [202, 188, true], [264, 60, false], [326, 38, false]];
-  return (
-    <Frame label="Illustration: a usage dashboard where well-used features stand tall and unused ones fade">
-      <g {...pop(0)}>
-        <rect x="40" y="40" width="388" height="280" rx="18" fill={CARD} {...sw} />
-        <rect x="58" y="58" width="120" height="14" rx="7" fill={INK} />
-        <path d="M58 280H410" stroke={INK} strokeWidth="3" strokeLinecap="round" />
-        {bars.map(([x, h, used], i) => (
-          <g key={x} {...pop(0.15 + i * 0.1)}>
-            <rect x={x} y={280 - h} width="44" height={h} rx="8" fill={used ? (i % 2 ? BLUE_D : BLUE) : "none"} stroke={used ? INK : GREY} strokeWidth={used ? 3.5 : 3} strokeDasharray={used ? "none" : "6 6"} />
-            {!used && <path d={`M${x + 14} ${280 - h - 18}l16 16M${x + 30} ${280 - h - 18}l-16 16`} stroke={GREY} strokeWidth="3.5" strokeLinecap="round" />}
-          </g>
-        ))}
-        <path className="fxhb-draw" pathLength="1" d="M70 150L162 112 224 86 290 100 372 60" fill="none" stroke={INK} strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="1" style={{ "--d": "0.7s" } as React.CSSProperties} />
-      </g>
-      {/* people actually using it */}
-      <g {...pop(0.5)}>
-        <rect x="460" y="40" width="144" height="128" rx="18" fill={CARD} {...sw} />
-        {[0, 1, 2].map((i) => (
-          <g key={i}>
-            <circle cx={498 + i * 34} cy="82" r="14" fill={[BLUE, BLUE_D, BLUE_L][i]} stroke={INK} strokeWidth="3" />
-            <path d={`M${484 + i * 34} 118c0-9 6-14 14-14s14 5 14 14`} fill="none" stroke={INK} strokeWidth="3" strokeLinecap="round" />
-          </g>
-        ))}
-        <path d="M478 146h108" stroke={GREY} strokeWidth="6" strokeLinecap="round" />
-        <path d="M478 146h78" stroke={BLUE_D} strokeWidth="6" strokeLinecap="round" />
-      </g>
-      <g {...pop(0.7)}>
-        <rect x="460" y="190" width="144" height="130" rx="18" fill={CARD} {...sw} />
-        {[0, 1].map((i) => (
-          <g key={i}>
-            <path d={`M480 ${224 + i * 46}h50`} stroke={i ? GREY : INK} strokeWidth="6" strokeLinecap="round" />
-            <rect x="552" y={212 + i * 46} width="38" height="22" rx="11" fill={i ? "none" : BLUE} stroke={i ? GREY : INK} strokeWidth="3.5" />
-            <circle cx={i ? 563 : 579} cy={223 + i * 46} r="7" fill={i ? GREY : "#fff"} stroke={i ? "none" : INK} strokeWidth="2.5" />
+      {[70, 158, 246].map((y, i) => (
+        <g key={y}>
+          <path className="hw-draw" style={d(0.45 + i * 0.08)} pathLength="1" d={`M188 ${y}C232 ${y} 232 160 278 160`} fill="none" stroke={SOFT} strokeWidth="2" />
+          <path className="hw-flow" style={d(i * 0.35)} d={`M188 ${y}C232 ${y} 232 160 278 160`} fill="none" stroke={BLUE} strokeWidth="3" strokeLinecap="round" />
+        </g>
+      ))}
+      <g className="hw-pop" style={d(0.8)}>
+        <Card x={278} y={78} w={182} h={164} stroke={BLUE} r={14} />
+        <rect x={278} y={78} width={182} height={40} rx={14} fill={BLUE} />
+        <rect x={278} y={104} width={182} height={14} fill={BLUE} />
+        <Text x={296} y={103} fill="#fff" size={13.5} weight={700}>The real requirement</Text>
+        {["Who uses it", "What slows them", "What success is"].map((t, i) => (
+          <g key={t} className="hw-pop" style={d(1.05 + i * 0.16)}>
+            <circle cx={304} cy={146 + i * 32} r="9" fill={PALE} />
+            <path d={`M299.5 ${146 + i * 32}l3.2 3.2 5.6-6.2`} fill="none" stroke={BLUE} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+            <Text x={322} y={150.5 + i * 32} size={12.5}>{t}</Text>
           </g>
         ))}
       </g>
-      {/* the cursor choosing what matters */}
-      <path {...pop(0.9)} d="M392 236l-6-32 24 18-11 3 8 14-6 3-8-14z" fill="#fff" stroke={INK} strokeWidth="3" strokeLinejoin="round" />
-    </Frame>
+    </Art>
   );
 }
 
-/** 3 — Design intentionally: an exploded stack of interface layers + tokens. */
-export function ArtDesign() {
-  const layer = (y: number, fill: string, k: string, children: React.ReactNode, d: number) => (
-    <g key={k} {...pop(d)}>
-      <path d={`M120 ${y}L310 ${y - 66}L500 ${y}L310 ${y + 66}z`} fill={fill} {...sw} />
-      <path d={`M120 ${y}v14L310 ${y + 80}L500 ${y + 14}V${y}L310 ${y + 66}z`} fill={BLUE_D} fillOpacity="0.35" stroke={INK} strokeWidth="3" strokeLinejoin="round" />
-      {children}
-    </g>
-  );
+/** 2 — Keep systems useful: what people use is kept and strengthened; what nobody opens goes. */
+function Useful() {
+  const rows = [
+    { t: "Orders", w: 190, keep: true },
+    { t: "Customer records", w: 164, keep: true },
+    { t: "Daily summary", w: 132, keep: true },
+    { t: "Colour themes", w: 30, keep: false },
+    { t: "Export to fax", w: 16, keep: false },
+  ];
   return (
-    <Frame label="Illustration: interface design shown as exploded layers, from wireframe to finished UI, with colour and type tokens">
-      <g stroke={BLUE_L} strokeOpacity="0.5" strokeWidth="2.5" strokeDasharray="4 6" fill="none">
-        <path d="M120 268V196M500 268V196M310 334V262" />
-        <path d="M120 196V124M500 196V124M310 262V190" />
+    <Art label="A feature list ranked by how much it is used; unused features are removed">
+      <g className="hw-pop">
+        <Card x={20} y={22} w={440} h={276} r={16} />
+        <Text x={40} y={52} size={14} weight={700}>What your team actually uses</Text>
+        <circle cx={420} cy={47} r="4" fill={BLUE} className="hw-beat" />
+        <circle cx={434} cy={47} r="4" fill={SOFT} />
+        <path d="M20 68h440" stroke={LINE} strokeWidth="1.5" />
       </g>
-      {layer(262, "#e4ecfb", "base", (
-        <g fill="none" stroke={GREY} strokeWidth="3" strokeDasharray="6 5" strokeLinejoin="round">
-          <path d="M250 262l60-24 60 24-60 24z" />
-          <path d="M200 262l30-12M420 262l-30-12" />
+      {rows.map((r, i) => {
+        const y = 86 + i * 42;
+        return (
+          <g key={r.t} className="hw-pop" style={d(0.18 + i * 0.12)} opacity={r.keep ? 1 : 0.62}>
+            <Text x={40} y={y + 15} size={12.5} fill={r.keep ? NAVY : MUTE}>{r.t}</Text>
+            <rect x={172} y={y + 5} width={200} height="12" rx="6" fill={PALE} />
+            <rect className="hw-grow" style={d(0.45 + i * 0.12)} x={172} y={y + 5} width={r.w} height="12" rx="6" fill={r.keep ? BLUE : SOFT} />
+            {r.keep ? (
+              <g>
+                <rect x={388} y={y} width={54} height="22" rx="11" fill={PALE} />
+                <Text x={415} y={y + 15} size={11} fill={BLUE} weight={700} anchor="middle">Keep</Text>
+              </g>
+            ) : (
+              <g>
+                <rect x={388} y={y} width={54} height="22" rx="11" fill="none" stroke={SOFT} strokeDasharray="4 3" />
+                <Text x={415} y={y + 15} size={11} fill={MUTE} weight={700} anchor="middle">Cut</Text>
+                <path className="hw-draw" style={d(1.1 + i * 0.1)} pathLength="1" d={`M40 ${y + 11}h96`} stroke={MUTE} strokeWidth="1.6" />
+              </g>
+            )}
+          </g>
+        );
+      })}
+    </Art>
+  );
+}
+
+/** 3 — Design intentionally: a wireframe becomes a finished interface built from a few decisions. */
+function Design() {
+  return (
+    <Art label="A rough wireframe becoming a finished interface, using a defined set of colours and type">
+      <g className="hw-pop">
+        <Card x={18} y={30} w={176} h={226} />
+        <g fill="none" stroke={SOFT} strokeWidth="1.8" strokeDasharray="5 5">
+          <rect x="34" y="48" width="144" height="22" rx="6" />
+          <rect x="34" y="82" width="144" height="70" rx="8" />
+          <rect x="34" y="164" width="66" height="42" rx="8" />
+          <rect x="112" y="164" width="66" height="42" rx="8" />
+          <rect x="34" y="218" width="144" height="22" rx="11" />
+          <path d="M34 82l144 70M178 82L34 152" />
         </g>
-      ), 0)}
-      {layer(196, "#cfe0fb", "mid", (
-        <g {...sw} strokeWidth="3">
-          <path d="M262 196l36-14 36 14-36 14z" fill="#fff" />
-          <path d="M318 196l30-12 30 12-30 12z" fill={BLUE} />
-          <path d="M276 214l30-12 30 12-30 12z" fill={BLUE_D} />
-        </g>
-      ), 0.18)}
-      {layer(130, "#ffffff", "top", (
-        <g>
-          <path d="M250 130l60-24 60 24-60 24z" fill={BLUE} stroke={INK} strokeWidth="3" strokeLinejoin="round" />
-          <path d="M276 130l34-14 34 14M296 140l14-6 14 6" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-        </g>
-      ), 0.36)}
-      {/* design tokens: colour + type */}
-      <g {...pop(0.6)}>
-        {[BLUE_D, BLUE, BLUE_L, "#fff", GREY].map((c, i) => (
-          <circle key={c} cx={64} cy={86 + i * 40} r="15" fill={c} stroke={INK} strokeWidth="3" />
+        <Text x={106} y={280} size={12} fill={MUTE} anchor="middle">Structure</Text>
+      </g>
+      <path className="hw-draw" style={d(0.45)} pathLength="1" d="M204 143h40m-10-9 10 9-10 9" fill="none" stroke={BLUE} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+      <g className="hw-pop" style={d(0.7)}>
+        <Card x={254} y={30} w={176} h={226} stroke={BLUE} />
+        <rect x="270" y="48" width="86" height="10" rx="5" fill={NAVY} />
+        <circle cx="405" cy="53" r="9" fill={SOFT} />
+        <rect x="270" y="76" width="144" height="76" rx="10" fill={BLUE} />
+        <path className="hw-draw" style={d(1.2)} pathLength="1" d="M284 134l24-18 22 9 26-30 22 13 24-18" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+        {[270, 348].map((x, i) => (
+          <g key={x} className="hw-pop" style={d(1.0 + i * 0.12)}>
+            <rect x={x} y="164" width="66" height="42" rx="9" fill={PALE} />
+            <rect x={x + 10} y="175" width="30" height="6" rx="3" fill={BLUE} />
+            <rect x={x + 10} y="188" width="44" height="6" rx="3" fill={SOFT} />
+          </g>
         ))}
-        <rect x="540" y="86" width="64" height="64" rx="14" fill={CARD} {...sw} />
-        <text x="572" y="132" textAnchor="middle" fontSize="38" fontWeight="800" fill={INK} style={{ fontFamily: "var(--fx-font-display)" }}>Aa</text>
-        <path d="M542 190h60M542 204h40M542 218h52" stroke={BLUE_L} strokeWidth="5" strokeLinecap="round" />
+        <rect className="hw-pop" style={d(1.3)} x="270" y="218" width="144" height="24" rx="12" fill={NAVY} />
+        <Text x={342} y={234} size={11} fill="#fff" weight={700} anchor="middle">Continue</Text>
+        <Text x={342} y={280} size={12} fill={BLUE} weight={700} anchor="middle">Finished interface</Text>
       </g>
-    </Frame>
+      <g className="hw-pop" style={d(1.45)}>
+        {[BLUE, NAVY, SOFT, PALE].map((c, i) => (
+          <circle key={c} cx={452} cy={58 + i * 28} r="9" fill={c} stroke={LINE} strokeWidth="1.5" />
+        ))}
+        <Text x={452} y={190} size={17} weight={800} anchor="middle">Aa</Text>
+      </g>
+      <path className="hw-beat" d="M398 214l18 14-9 1.200 4.600 9.400-5 2.400-4.500-9.600-6 6z" fill={NAVY} stroke="#fff" strokeWidth="1.6" />
+    </Art>
   );
 }
 
-/** 4 — Automate intelligently: the machine handles the routine, people keep the judgement. */
-export function ArtAutomate() {
-  const node = (x: number, y: number, w: number, fill: string, d: number, inner: React.ReactNode, k: string) => (
-    <g key={k} {...pop(d)}>
-      <rect x={x} y={y} width={w} height="56" rx="16" fill={fill} {...sw} />
-      {inner}
-    </g>
-  );
+/** 4 — Automate intelligently: routine work flows through on its own; judgement calls reach a person. */
+function Automate() {
+  const paths = ["M112 160H158", "M254 140C290 118 290 82 322 82", "M254 180C290 202 290 238 322 238"];
   return (
-    <Frame label="Illustration: a workflow where automation handles routine steps and a person reviews the uncertain ones">
-      <path className="fxhb-draw" pathLength="1" d="M130 180H214M290 156C330 124 340 92 380 92H470M290 204C330 236 340 268 380 268H470M526 92H560C586 92 586 180 560 180H520M526 268H560C586 268 586 180 560 180" fill="none" stroke={BLUE_L} strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="1" style={{ "--d": "0.15s" } as React.CSSProperties} />
-      {node(40, 152, 92, CARD, 0, <path d="M92 170l-12 16h14l-6 16 22-22H96l8-10z" fill={BLUE_D} stroke={INK} strokeWidth="2.5" strokeLinejoin="round" />, "trigger")}
-      {/* the decision */}
-      <g {...pop(0.2)}>
-        <path d="M252 134l56 46-56 46-56-46z" fill={BLUE} {...sw} />
-        <g className="fxa-eye">
-          <circle cx="236" cy="174" r="8" fill="#fff" stroke={INK} strokeWidth="3" />
-          <circle cx="268" cy="174" r="8" fill="#fff" stroke={INK} strokeWidth="3" />
+    <Art label="A workflow: new work arrives, AI sorts it, routine items complete automatically and the rest go to a person">
+      {paths.map((p, i) => (
+        <g key={p}>
+          <path className="hw-draw" style={d(0.35 + i * 0.12)} pathLength="1" d={p} fill="none" stroke={SOFT} strokeWidth="2.2" />
+          <path className="hw-flow" style={d(i * 0.5)} d={p} fill="none" stroke={BLUE} strokeWidth="3.4" strokeLinecap="round" />
         </g>
-        <circle cx="236" cy="175" r="3.5" fill={INK} />
-        <circle cx="268" cy="175" r="3.5" fill={INK} />
-        <path d="M242 192q10 8 20 0" fill="none" stroke="#fff" strokeWidth="3.5" strokeLinecap="round" />
+      ))}
+      <g className="hw-pop">
+        <Card x={20} y={128} w={92} h={64} />
+        <path d="M54 143l-9 15h9l-4 13 15-18h-9l5-10z" fill={BLUE} />
+        <Text x={66} y={184} size={11} fill={MUTE} anchor="middle">New request</Text>
       </g>
-      {/* automatic path */}
-      {node(380, 64, 150, CARD, 0.4, <>
-        <circle cx="410" cy="92" r="13" fill={BLUE} stroke={INK} strokeWidth="3" />
-        <path d="M404 92l5 5 8-9" fill="none" stroke="#fff" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M434 84h74M434 100h50" stroke={GREY} strokeWidth="6" strokeLinecap="round" />
-      </>, "auto")}
-      {/* a person reviews the uncertain case */}
-      {node(380, 240, 150, CARD, 0.55, <>
-        <circle cx="410" cy="260" r="10" fill={BLUE_L} stroke={INK} strokeWidth="3" />
-        <path d="M394 288c0-9 7-14 16-14s16 5 16 14" fill="none" stroke={INK} strokeWidth="3" strokeLinecap="round" />
-        <path d="M444 256h64M444 272h42" stroke={GREY} strokeWidth="6" strokeLinecap="round" />
-      </>, "human")}
-      {/* done */}
-      <g {...pop(0.8)}>
-        <circle cx="560" cy="180" r="26" fill={BLUE_D} {...sw} />
-        <path d="M547 180l9 9 17-19" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+      <g className="hw-pop" style={d(0.2)}>
+        <rect x="158" y="112" width="96" height="96" rx="24" fill={BLUE} />
+        <rect x="158" y="112" width="96" height="96" rx="24" fill="none" stroke={BLUE} strokeWidth="8" opacity="0.18" className="hw-beat" />
+        <path d="M206 134l6.5 16.500 16.500 6.500-16.500 6.500-6.500 16.500-6.500-16.500-16.500-6.500 16.500-6.500z" fill="#fff" />
+        <Text x={206} y={198} size={11} fill="#fff" weight={700} anchor="middle">AI sorts it</Text>
       </g>
-    </Frame>
+      <g className="hw-pop" style={d(0.75)}>
+        <Card x={322} y={50} w={138} h={64} />
+        <circle cx={348} cy={82} r="13" fill={BLUE} />
+        <path d="M342 82l4.500 4.500 8-9" fill="none" stroke="#fff" strokeWidth="2.600" strokeLinecap="round" strokeLinejoin="round" />
+        <Text x={370} y={78} size={12}>Routine</Text>
+        <Text x={370} y={95} size={11} fill={MUTE}>done for you</Text>
+      </g>
+      <g className="hw-pop" style={d(0.95)}>
+        <Card x={322} y={206} w={138} h={64} stroke={BLUE} />
+        <circle cx={348} cy={230} r="7.500" fill={NAVY} />
+        <path d="M335 253c0-8 6-12 13-12s13 4 13 12" fill={NAVY} />
+        <Text x={370} y={234} size={12}>Judgement</Text>
+        <Text x={370} y={251} size={11} fill={MUTE}>your team</Text>
+      </g>
+    </Art>
   );
 }
 
-/** 5 — Engineer for growth: the same system, still sound as it grows. */
-export function ArtGrowth() {
-  const cube = (x: number, y: number, s: number, fill: string, k: string, d: number) => (
-    <g key={k} {...pop(d)}>
-      <path d={`M${x} ${y}l${s} ${s / 2}v${s}l-${s} -${s / 2}z`} fill={BLUE_D} {...sw} strokeWidth="3" />
-      <path d={`M${x + s} ${y + s / 2}l${s} -${s / 2}v${s}l-${s} ${s / 2}z`} fill={BLUE} {...sw} strokeWidth="3" />
-      <path d={`M${x} ${y}l${s} -${s / 2}l${s} ${s / 2}l-${s} ${s / 2}z`} fill={fill} {...sw} strokeWidth="3" />
-    </g>
-  );
+/** 5 — Engineer for growth: new parts plug into the same foundation as demand rises. */
+function Growth() {
+  const modules = [
+    { x: 36, y: 150, t: "Accounts", on: 0 },
+    { x: 142, y: 150, t: "Orders", on: 0.15 },
+    { x: 248, y: 150, t: "Reports", on: 0.3 },
+    { x: 354, y: 150, t: "Next", on: 0.75, next: true },
+  ];
   return (
-    <Frame label="Illustration: one small module growing into a connected set of modules while performance keeps rising">
-      <path className="fxhb-draw" pathLength="1" d="M40 316C140 312 220 296 300 256S440 124 604 56" fill="none" stroke={BLUE_L} strokeWidth="4.5" strokeLinecap="round" strokeDasharray="1" style={{ "--d": "0.1s" } as React.CSSProperties} />
-      {/* stage 1: one module */}
-      {cube(70, 224, 30, "#fff", "a", 0)}
-      {/* stage 2: a few, connected */}
-      <path d="M184 214l24-12M232 202l22 12" stroke={BLUE_L} strokeWidth="3.5" strokeLinecap="round" strokeDasharray="1 7" />
-      {cube(160, 224, 26, "#fff", "b1", 0.2)}
-      {cube(210, 196, 26, BLUE_L, "b2", 0.3)}
-      {cube(256, 224, 26, "#fff", "b3", 0.4)}
-      {/* stage 3: an ecosystem around a core */}
-      <path d="M470 168l-34-22M470 168l34-22M470 168v-44M470 168l-40 28M470 168l40 28" stroke={BLUE_L} strokeWidth="3.5" strokeLinecap="round" strokeDasharray="1 7" />
-      {cube(444, 148, 26, "#fff", "c0", 0.6)}
-      {cube(398, 118, 22, BLUE_L, "c1", 0.7)}
-      {cube(492, 118, 22, BLUE_L, "c2", 0.75)}
-      {cube(448, 76, 22, "#fff", "c3", 0.8)}
-      {cube(392, 186, 22, "#fff", "c4", 0.85)}
-      {cube(498, 186, 22, "#fff", "c5", 0.9)}
-      <g {...pop(1)}>
-        <path d="M584 120l-20 30h13v38h14v-38h13z" fill={CARD} {...sw} />
+    <Art label="One solid foundation with modules added over time while performance keeps rising">
+      <path className="hw-draw" style={d(0.5)} pathLength="1" d="M36 118C110 114 160 100 232 82S372 46 444 28" fill="none" stroke={BLUE} strokeWidth="3" strokeLinecap="round" />
+      <circle className="hw-beat" cx={444} cy={28} r="7" fill={BLUE} />
+      <Text x={36} y={40} size={12} fill={MUTE}>Demand</Text>
+      {modules.map((m) => (
+        <g key={m.t} className="hw-pop" style={d(0.2 + m.on)}>
+          <path d={`M${m.x + 45} 216v26`} stroke={SOFT} strokeWidth="2" />
+          <path className="hw-flow" style={d(m.on)} d={`M${m.x + 45} 242v-26`} stroke={BLUE} strokeWidth="3.400" strokeLinecap="round" />
+          {m.next ? (
+            <>
+              <rect x={m.x} y={m.y} width="90" height="66" rx="12" fill={PALE} stroke={BLUE} strokeWidth="1.600" strokeDasharray="6 5" />
+              <path d={`M${m.x + 45} ${m.y + 17}v18M${m.x + 36} ${m.y + 26}h18`} stroke={BLUE} strokeWidth="2.600" strokeLinecap="round" />
+              <Text x={m.x + 45} y={m.y + 54} size={11.5} fill={BLUE} weight={700} anchor="middle">{m.t}</Text>
+            </>
+          ) : (
+            <>
+              <Card x={m.x} y={m.y} w={90} h={66} />
+              <rect x={m.x + 14} y={m.y + 13} width="24" height="16" rx="5" fill={BLUE} />
+              <rect x={m.x + 44} y={m.y + 15} width="32" height="4" rx="2" fill={LINE} />
+              <rect x={m.x + 44} y={m.y + 23} width="22" height="4" rx="2" fill={LINE} />
+              <Text x={m.x + 45} y={m.y + 52} size={11.5} anchor="middle">{m.t}</Text>
+            </>
+          )}
+        </g>
+      ))}
+      <g className="hw-pop" style={d(0.1)}>
+        <rect x="26" y="242" width="428" height="48" rx="14" fill={NAVY} />
+        <Text x={240} y={271} size={13} fill="#fff" weight={700} anchor="middle">One solid foundation: data, security, deployment</Text>
       </g>
-    </Frame>
+    </Art>
   );
 }
 
-export const STAGE_ART = [ArtProblem, ArtUseful, ArtDesign, ArtAutomate, ArtGrowth];
+export const STAGE_ART = [Discovery, Useful, Design, Automate, Growth];
+
+/** Short labels shown with each stage (they cycle if the owner adds more principles). */
+export const STAGE_META = [
+  { phase: "Discover", tags: ["Your workflow", "Your users", "The bottleneck"] },
+  { phase: "Prioritise", tags: ["Real usage", "Fewer features", "Clear value"] },
+  { phase: "Design", tags: ["Structure first", "Every state", "One system"] },
+  { phase: "Automate", tags: ["Triggers", "AI assistance", "Human review"] },
+  { phase: "Scale", tags: ["Modular", "Secure", "Ready for more"] },
+];

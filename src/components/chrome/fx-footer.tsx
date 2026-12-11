@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { FrxLogo } from "@/components/brand/frx-logo";
-import { NAV_LINKS } from "@/lib/site";
+import { FOUNDER_PROFILES, NAV_LINKS } from "@/lib/site";
 import { SERVICE_LABEL, type Service } from "@/lib/services";
 import { FooterBounce } from "./footer-bounce";
 import type { Settings } from "@/lib/content/types";
@@ -70,6 +70,11 @@ export function FxFooter({ settings, services }: { settings: Settings; services:
                 </Link>
               </li>
             ))}
+            <li>
+              <Link href="/software-company-lahore" className="fx-link">
+                Software company in Lahore
+              </Link>
+            </li>
           </ul>
         </nav>
 
@@ -127,7 +132,17 @@ export function FxFooter({ settings, services }: { settings: Settings; services:
         <p className="fx-small">
           © {year} {footer.copyright}
         </p>
-        <p className="fx-small fx-muted">Founded 2026 · Feroze Mohiuddin &amp; Raaef Usman</p>
+        <p className="fx-small fx-muted">
+          Lahore · Founded 2026 by{" "}
+          {FOUNDER_PROFILES.map((f, i) => (
+            <span key={f.slug}>
+              {i ? " & " : ""}
+              <Link href={`/about/${f.slug}`} className="fx-link">
+                {f.name}
+              </Link>
+            </span>
+          ))}
+        </p>
       </div>
     </footer>
   );

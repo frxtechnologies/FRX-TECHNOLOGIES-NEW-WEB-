@@ -40,13 +40,13 @@ export const DEFAULT_SETTINGS: Settings = {
   },
   footer: {
     blurb:
-      "A software and technology company building custom software, AI automation, web experiences and digital products.",
+      "A software company in Lahore building custom software, AI automation, web experiences and digital products.",
     copyright: "FRX Technologies. All rights reserved.",
   },
   hero: {
     supportingHeadline: "We engineer the systems businesses run on.",
     description:
-      "FRX Technologies is a software and technology company founded in 2026 by Feroze Mohiuddin and Raaef Usman.\nWe build **custom software**, **intelligent AI automation**, **web experiences** and **digital products** that make businesses **easier to operate** and **ready to scale**.",
+      "FRX Technologies is a software and technology company that turns slow, manual work into systems that run themselves.\nWe build **custom software**, **intelligent AI automation**, **web experiences** and **digital products** that make businesses **easier to operate** and **ready to scale**.",
     imageWindow: "",
     imageBot: "",
     imageBlocks: "",
@@ -74,7 +74,7 @@ export const DEFAULT_SETTINGS: Settings = {
       "Designed and engineered together | Interface, data model and automation are shaped as one product, not handed between teams.",
     ].join("\n"),
     preview:
-      "FRX Technologies is a software and technology company founded in 2026 by Feroze Mohiuddin and Raaef Usman. We build custom software, intelligent automation, web experiences and digital products — the systems businesses run on, made practical, scalable and easier to operate.",
+      "A business should never have to bend itself around its software.\nThat belief is why FRX exists. Before we write any code, we learn how your operation really works: where time is lost, where information gets stuck, and what your team does by hand because no tool fits. Then we build what solves it, and keep it ready for the business you are growing into.",
   } satisfies AboutContent,
 };
 
@@ -82,7 +82,7 @@ export const DEFAULT_FAQS: Pick<FaqRow, "question" | "answer">[] = [
   {
     question: "What does FRX Technologies do?",
     answer:
-      "FRX Technologies is a software and technology company founded in 2026. We build custom software, AI automation, web and mobile applications, and digital products for businesses.",
+      "FRX Technologies is a software company in Lahore, founded in 2026. We build custom software, AI automation, web and mobile applications, and digital products for businesses.",
   },
   {
     question: "What software solutions can FRX build?",

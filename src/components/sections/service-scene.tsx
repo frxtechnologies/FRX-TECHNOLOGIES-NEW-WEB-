@@ -95,7 +95,7 @@ export function ServiceScene({ slug, art, artUrl }: { slug: ServiceSlug; art: Se
         )}
       </span>
       {CHIPS[slug].map((c, i) => (
-        <span key={c.label} className="fxsp-l fxsp-l--chip" style={{ left: `${c.x}%`, top: `${c.y}%` }}>
+        <span key={c.label} className="fxsp-l fxsp-l--chip" data-side={c.x > 45 ? "r" : "l"} style={{ left: `${c.x}%`, top: `${c.y}%` }}>
           {/* the idle bob is on the inner element so it never fights the entrance tween on the layer */}
           <span className="fxsp-chip fxa-bob" style={{ animationDelay: `${i * 0.3}s` }}>
             <span className="fxsp-chip-ic">

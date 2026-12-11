@@ -1,0 +1,293 @@
+/* "A bit about us": statement + approach on the left, the founders on the right. Prefix .fxa-.
+   (.fxa, .fxa-wrap, .fxa-head and .fxa-title live in sections.css.) */
+
+.fxa-cols {
+  display: grid;
+  gap: clamp(2rem, 5vw, 5rem);
+  padding-block-start: clamp(0.5rem, 2vw, 1.5rem);
+}
+@media (min-width: 1000px) {
+  .fxa-cols {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
+    align-items: start;
+  }
+}
+.fxa-main {
+  display: grid;
+  gap: clamp(1.1rem, 2.4vw, 1.8rem);
+  justify-items: start;
+  min-inline-size: 0;
+}
+.fxa-statement {
+  font-family: var(--fx-font-display);
+  font-weight: 700;
+  font-stretch: 87%;
+  font-size: clamp(1.9rem, 1.1rem + 2.8vw, 3.6rem);
+  line-height: 1.04;
+  letter-spacing: -0.012em;
+  max-inline-size: 18em;
+  text-wrap: balance;
+}
+.fxa-body {
+  color: var(--fx-ink-2);
+  font-size: clamp(1.05rem, 1rem + 0.35vw, 1.28rem);
+  line-height: 1.65;
+  max-inline-size: 36em;
+}
+
+/* three short principles on a hairline rule */
+.fxa-approach {
+  display: grid;
+  gap: 0;
+  inline-size: 100%;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  list-style: none;
+  border-block-start: 1px solid var(--fx-line-strong);
+}
+.fxa-approach li {
+  display: grid;
+  grid-template-columns: 2.8rem minmax(0, 1fr);
+  column-gap: 0.4rem;
+  row-gap: 0.15rem;
+  padding-block: 0.95rem;
+  border-block-end: 1px solid var(--fx-line);
+}
+.fxa-approach-n {
+  grid-row: span 2;
+  color: var(--frx-accent-ink);
+  font: 700 0.8rem/1.6 var(--fx-font-body);
+}
+.fxa-approach b {
+  font-size: 1.05rem;
+  line-height: 1.3;
+}
+.fxa-approach span:last-child {
+  color: var(--fx-ink-2);
+  font-size: 0.96rem;
+  line-height: 1.5;
+}
+@media (min-width: 720px) {
+  .fxa-approach li {
+    grid-template-columns: 2.8rem minmax(0, 13rem) minmax(0, 1fr);
+    align-items: baseline;
+  }
+  .fxa-approach-n {
+    grid-row: auto;
+  }
+}
+
+/* ---- the editorial link ---------------------------------------------------------------- */
+.fxa-more {
+  --orb: clamp(3.6rem, 3rem + 2vw, 4.6rem);
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(1rem, 2.5vw, 1.8rem);
+  margin-block-start: 0.6rem;
+  color: var(--fx-ink);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.fxa-more-text {
+  display: grid;
+  gap: 0.35rem;
+}
+.fxa-more-kicker {
+  color: var(--fx-ink-3);
+  font: 700 0.72rem/1 var(--fx-font-body);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.fxa-more-title {
+  font-family: var(--fx-font-display);
+  font-weight: 800;
+  font-stretch: 75%;
+  text-transform: uppercase;
+  font-size: clamp(1.7rem, 1.2rem + 1.9vw, 2.9rem);
+  line-height: 1;
+  padding-block-end: 0.18em;
+  /* two stacked underlines: a faint full rule, and a blue one that grows over it */
+  background:
+    linear-gradient(var(--frx-accent), var(--frx-accent)) left bottom / 2.4rem 3px no-repeat,
+    linear-gradient(var(--fx-line-strong), var(--fx-line-strong)) left bottom 1px / 100% 1px no-repeat;
+  transition:
+    background-size 0.55s var(--fx-ease-out),
+    color 0.3s var(--fx-ease-out);
+}
+.fxa-more-orb {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: var(--orb);
+  block-size: var(--orb);
+  border: 1.5px solid var(--fx-ink);
+  border-radius: 50%;
+  overflow: hidden;
+  isolation: isolate;
+  transition:
+    border-color 0.35s var(--fx-ease-out),
+    color 0.35s var(--fx-ease-out);
+}
+.fxa-more-orb::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 50%;
+  background: var(--frx-accent);
+  transform: scale(0);
+  transition: transform 0.5s var(--fx-ease-out);
+}
+.fxa-more-orb svg {
+  position: absolute;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.5s var(--fx-ease-out);
+}
+.fxa-more-orb svg:last-child {
+  transform: translateX(calc(var(--orb) * -1));
+}
+.fxa-more:hover .fxa-more-title,
+.fxa-more:focus-visible .fxa-more-title {
+  background-size:
+    100% 3px,
+    100% 1px;
+}
+.fxa-more:hover .fxa-more-orb,
+.fxa-more:focus-visible .fxa-more-orb {
+  border-color: var(--frx-accent);
+  color: #fff;
+}
+.fxa-more:hover .fxa-more-orb::before,
+.fxa-more:focus-visible .fxa-more-orb::before,
+.fxa-more:active .fxa-more-orb::before {
+  transform: scale(1);
+}
+.fxa-more:hover .fxa-more-orb svg:first-child,
+.fxa-more:focus-visible .fxa-more-orb svg:first-child {
+  transform: translateX(var(--orb));
+}
+.fxa-more:hover .fxa-more-orb svg:last-child,
+.fxa-more:focus-visible .fxa-more-orb svg:last-child {
+  transform: none;
+}
+.fxa-more:focus-visible {
+  outline: 3px solid var(--frx-accent);
+  outline-offset: 6px;
+  border-radius: 6px;
+}
+
+/* ---- the founders ---------------------------------------------------------------------- */
+.fxa-side {
+  display: grid;
+  gap: clamp(1.2rem, 3vw, 2rem);
+  min-inline-size: 0;
+}
+.fxa-people {
+  padding: clamp(1.1rem, 2.4vw, 1.6rem);
+  border: 1px solid var(--fx-line-strong);
+  border-radius: 18px;
+  background: var(--fx-surface);
+  box-shadow: 0 24px 48px -34px rgb(16 40 90 / 0.35);
+}
+.fxa-people-h {
+  margin-block-end: 0.6rem;
+  color: var(--fx-ink-3);
+  font: 700 0.72rem/1.4 var(--fx-font-body);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.fxa-people ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fxa-people li + li {
+  border-block-start: 1px solid var(--fx-line);
+}
+.fxa-person {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+  padding-block: 0.85rem;
+  color: var(--fx-ink);
+  text-decoration: none;
+}
+.fxa-face {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 4.4rem;
+  block-size: 4.4rem;
+  border-radius: 50%;
+  overflow: hidden;
+  background: linear-gradient(160deg, #dbe6fd, #b9cdfa);
+  color: #0f1b33;
+  font: 800 1.3rem/1 var(--fx-font-display);
+  transition:
+    box-shadow 0.3s var(--fx-ease-out),
+    transform 0.4s var(--fx-ease-out);
+}
+.fxa-face img {
+  object-fit: cover;
+  object-position: 50% 6%;
+}
+.fxa-who {
+  display: grid;
+  gap: 0.2rem;
+  min-inline-size: 0;
+}
+.fxa-who b {
+  font-family: var(--fx-font-display);
+  font-weight: 800;
+  font-stretch: 75%;
+  font-size: clamp(1.35rem, 1.1rem + 0.8vw, 1.75rem);
+  line-height: 1;
+  text-transform: uppercase;
+}
+.fxa-who small {
+  color: var(--frx-accent-ink);
+  font: 700 0.78rem/1.3 var(--fx-font-body);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.fxa-person-go {
+  color: var(--frx-accent);
+  font-size: 1.2rem;
+  transition: transform 0.35s var(--fx-ease-out);
+}
+a.fxa-person:hover .fxa-face {
+  box-shadow: 0 0 0 3px var(--frx-accent);
+  transform: scale(1.04);
+}
+a.fxa-person:hover .fxa-person-go {
+  transform: translateX(5px);
+}
+a.fxa-person:focus-visible {
+  outline: 3px solid var(--frx-accent);
+  outline-offset: 4px;
+  border-radius: 10px;
+}
+.fxa-flowwrap {
+  justify-self: center;
+  inline-size: min(20rem, 80%);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fxa-more-title,
+  .fxa-more-orb,
+  .fxa-more-orb::before,
+  .fxa-more-orb svg,
+  .fxa-face,
+  .fxa-person-go {
+    transition: none;
+  }
+}

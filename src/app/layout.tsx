@@ -6,12 +6,13 @@ import "@/design-system/type.css";
 import "@/design-system/motion/fx.css";
 import { fxFontClasses } from "@/design-system/fonts";
 
-import { SITE, SOCIAL } from "@/lib/site";
+import { FOUNDER_PROFILES, SITE, SOCIAL } from "@/lib/site";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { getSettings } from "@/lib/content/server";
 import { buildThemeScript, parseThemeConfig, subAccentCss } from "@/lib/theme-config";
 import { IntroProvider } from "@/components/providers/intro-provider";
 import { JsonLd } from "@/components/shared/json-ld";
+import { OG_IMAGE } from "@/lib/metadata";
 
 /**
  * Display: Bricolage Grotesque. Body and all functional UI: Inter Tight. Both are
@@ -29,6 +30,8 @@ export const metadata: Metadata = {
   authors: [{ name: SITE.name }],
   creator: SITE.name,
   keywords: [
+    "software company in Lahore",
+    "software startup in Lahore",
     "AI automation",
     "custom software development",
     "web application development",
@@ -36,6 +39,8 @@ export const metadata: Metadata = {
     "business process automation",
     "UI UX design",
     "FRX Technologies",
+    "Raaef Usman",
+    "Feroze Mohiuddin",
   ],
   alternates: { canonical: "/" },
   icons: {
@@ -51,17 +56,17 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: SITE.name,
-    title: SITE.name,
+    title: SITE.title,
     description: SITE.description,
     url: SITE.url,
     locale: "en",
-    images: [{ url: "/brand/og.jpg", width: 1200, height: 630, alt: SITE.name }],
+    images: [OG_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
-    title: SITE.name,
+    title: SITE.title,
     description: SITE.description,
-    images: ["/brand/og.jpg"],
+    images: [OG_IMAGE.url],
   },
   robots: { index: true, follow: true },
   // Google Search Console ownership (meta-tag method). A public token, not a secret; the HTML-file method is in public/.
@@ -79,15 +84,19 @@ export const viewport: Viewport = {
 const organizationSchema = {
   "@context": "https://schema.org",
   "@type": "Organization",
+  "@id": `${SITE.url}#organization`,
   name: SITE.name,
+  alternateName: "FRX",
   url: SITE.url,
+  address: { "@type": "PostalAddress", addressLocality: SITE.city, addressCountry: SITE.countryCode },
+  areaServed: [{ "@type": "City", name: SITE.city }, { "@type": "Country", name: SITE.country }],
   logo: {
     "@type": "ImageObject",
     url: `${SITE.url}/brand/frx-logo-light-mode.png`,
     width: 1101,
     height: 477,
   },
-  image: `${SITE.url}/brand/og.jpg`,
+  image: `${SITE.url}${OG_IMAGE.url}`,
   description: SITE.description,
   sameAs: [SOCIAL.instagram, SOCIAL.linkedin],
   foundingDate: "2026",
@@ -101,10 +110,13 @@ const organizationSchema = {
       availableLanguage: ["en"],
     },
   ],
-  founder: [
-    { "@type": "Person", name: "Feroze Mohiuddin", jobTitle: "Founder & CEO" },
-    { "@type": "Person", name: "Raaef Usman", jobTitle: "Co-Founder & Director" },
-  ],
+  founder: FOUNDER_PROFILES.map((f) => ({
+    "@type": "Person",
+    "@id": `${SITE.url}/about/${f.slug}#person`,
+    name: f.name,
+    jobTitle: f.role,
+    url: `${SITE.url}/about/${f.slug}`,
+  })),
 };
 
 const websiteSchema = {

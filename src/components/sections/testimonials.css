@@ -1,6 +1,9 @@
-/* Testimonials: large 3D flip cards in a deck. Prefix .fxq-. */
+/* Reviews: a deck of cards that turn over. Prefix .fxq-.
+   Sizing rule: faces stack in one grid cell and cards stack in one grid cell, so heights come from the
+   content and nothing is clipped. */
 
 .fxq {
+  --fxq-orange: #f08a24;
   position: relative;
   background: var(--fx-bg);
   padding-block: var(--fx-section-y);
@@ -14,226 +17,316 @@
 }
 .fxq-side {
   display: grid;
-  gap: clamp(1.2rem, 3vw, 2rem);
+  gap: clamp(1rem, 2.4vw, 1.6rem);
   align-content: center;
+  justify-items: start;
 }
 .fxq-h {
-  font-size: clamp(3rem, 1rem + 8vw, 9rem);
+  font-size: clamp(3rem, 1rem + 7vw, 8rem);
   line-height: 0.86;
 }
 .fxq-nav {
   display: flex;
   align-items: center;
-  gap: 1.1rem;
+  gap: 1rem;
 }
 .fxq-btn {
   display: grid;
   place-items: center;
   inline-size: 3.4rem;
   block-size: 3.4rem;
-  border: 2px solid var(--fx-ink);
+  border: 1.5px solid var(--fx-ink);
   border-radius: 50%;
   background: transparent;
   color: var(--fx-ink);
-  font-size: 1.3rem;
   cursor: pointer;
-  box-shadow: 3px 3px 0 var(--fx-line-strong);
+  touch-action: manipulation;
   transition:
-    transform var(--fx-dur-base) var(--fx-ease-spring),
-    background-color var(--fx-dur-fast);
+    background-color 0.25s var(--fx-ease-out),
+    border-color 0.25s var(--fx-ease-out),
+    color 0.25s var(--fx-ease-out);
+}
+.fxq-btn svg {
+  inline-size: 1.35rem;
+  block-size: 1.35rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .fxq-btn:hover {
-  background: var(--fx-blue);
-  border-color: var(--fx-blue);
+  background: var(--frx-accent);
+  border-color: var(--frx-accent);
   color: #fff;
-  transform: translate(-2px, -2px);
+}
+.fxq-count {
+  min-inline-size: 4.5rem;
+  text-align: center;
+}
+.fxq-dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem;
+  margin-inline-start: -0.5rem;
+}
+.fxq-dot {
+  /* a 28px target around a small visible dot */
+  display: grid;
+  place-items: center;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.fxq-dot::after {
+  content: "";
+  inline-size: 0.55rem;
+  block-size: 0.55rem;
+  border-radius: 999px;
+  background: var(--fx-line-strong);
+  transition:
+    inline-size 0.3s var(--fx-ease-out),
+    background-color 0.3s var(--fx-ease-out);
+}
+.fxq-dot[aria-current="true"]::after {
+  inline-size: 1.4rem;
+  background: var(--frx-accent);
+}
+.fxq-btn:focus-visible,
+.fxq-dot:focus-visible,
+.fxq-turn:focus-visible {
+  outline: 3px solid var(--frx-accent);
+  outline-offset: 3px;
 }
 .fxq-hint {
   color: var(--fx-ink-3);
 }
+.fxq-hint::before {
+  content: "";
+  display: inline-block;
+  inline-size: 0.42rem;
+  block-size: 0.42rem;
+  margin-inline-end: 0.5rem;
+  border-radius: 50%;
+  background: var(--fxq-orange);
+  vertical-align: 0.12em;
+}
 
-/* ---- the deck ------------------------------------------------------------------- */
+/* ---- the deck ----------------------------------------------------------------------------- */
 .fxq-deck {
-  position: relative;
   display: grid;
-  perspective: 1600px;
-  padding-block-end: 2.2rem;
-  padding-inline-end: 2.2rem;
+  min-inline-size: 0;
+  perspective: 1800px;
+  padding: 0 1.8rem 1.8rem 0;
+  touch-action: pan-y;
 }
 .fxq-card {
-  --pos: 0;
   grid-area: 1 / 1;
-  margin: 0;
-  min-block-size: clamp(22rem, 36vw, 28rem);
-  transform: translate(calc(var(--pos) * 1.1rem), calc(var(--pos) * 1.1rem)) rotate(calc(var(--pos) * 1.8deg))
-    scale(calc(1 - var(--pos) * 0.045));
+  display: grid;
+  min-inline-size: 0;
+  min-block-size: 22rem;
+  z-index: 3;
   transform-origin: 20% 100%;
-  z-index: calc(3 - var(--pos));
-  transition: transform 0.75s var(--fx-ease-out);
-}
-.fxq-card[data-pos="1"],
-.fxq-card[data-pos="2"] {
-  pointer-events: none;
-}
-.fxq-flip {
-  position: relative;
-  display: block;
-  inline-size: 100%;
-  block-size: 100%;
-  min-block-size: inherit;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: start;
   cursor: pointer;
-  transform-style: preserve-3d;
-  transition: transform 0.9s var(--fx-ease-signal);
+  transition:
+    transform 0.6s var(--fx-ease-out),
+    opacity 0.45s var(--fx-ease-out),
+    visibility 0s;
 }
-.fxq-card[data-flipped="true"] .fxq-flip {
+.fxq-card[data-pos="1"] {
+  z-index: 2;
+  transform: translate(0.9rem, 0.9rem) rotate(1.4deg) scale(0.975);
+}
+.fxq-card[data-pos="2"] {
+  z-index: 1;
+  transform: translate(1.8rem, 1.8rem) rotate(2.8deg) scale(0.95);
+}
+.fxq-card[data-pos="rest"] {
+  z-index: 0;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-3rem, 0.5rem) rotate(-3deg) scale(0.95);
+  transition:
+    transform 0.6s var(--fx-ease-out),
+    opacity 0.45s var(--fx-ease-out),
+    visibility 0s linear 0.45s;
+}
+.fxq-inner {
+  display: grid;
+  transform-style: preserve-3d;
+  transition: transform 0.75s cubic-bezier(0.45, 0.05, 0.2, 1);
+}
+.fxq-card[data-flipped="true"] .fxq-inner {
   transform: rotateY(180deg);
 }
 .fxq-face {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 1.2rem;
-  padding: clamp(1.4rem, 3vw, 2.6rem);
-  border: 2.5px solid var(--fx-ink);
-  border-radius: var(--fx-radius-4);
+  grid-area: 1 / 1;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 1.1rem;
+  min-inline-size: 0;
+  padding: clamp(1.25rem, 3vw, 2.4rem);
+  border: 1.5px solid var(--fx-line-strong);
+  border-radius: 20px;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  box-shadow: 8px 8px 0 var(--fx-line-strong);
+  box-shadow: 0 34px 56px -38px rgb(16 40 90 / 0.5);
+  /* the face turned away also stops being painted half-way through the turn, so it can never bleed through */
+  transition: visibility 0s linear 0.34s;
 }
 .fxq-front {
+  position: relative;
   background: var(--fx-surface);
   color: var(--fx-ink);
 }
 .fxq-back {
-  background: var(--fx-blue);
+  background: linear-gradient(160deg, #2f6beb, #1c4bb8);
+  border-color: transparent;
   color: #fff;
-  align-items: flex-start;
-  justify-content: flex-end;
   transform: rotateY(180deg);
-  background-image: radial-gradient(rgb(255 255 255 / 0.16) 1.2px, transparent 1.6px);
-  background-size: 22px 22px;
+  visibility: hidden;
+}
+.fxq-card[data-flipped="true"] .fxq-back {
+  visibility: visible;
+}
+.fxq-card[data-flipped="true"] .fxq-front {
+  visibility: hidden;
+}
+.fxq-front::before {
+  content: "";
+  position: absolute;
+  inset-block-start: -1.5px;
+  inset-inline-start: clamp(1.25rem, 3vw, 2.4rem);
+  inline-size: 2.2rem;
+  block-size: 5px;
+  border-radius: 0 0 4px 4px;
+  background: var(--fxq-orange);
 }
 .fxq-card[data-pos="1"] .fxq-face > *,
 .fxq-card[data-pos="2"] .fxq-face > * {
   opacity: 0;
 }
-.fxq-card[data-pos="1"] .fxq-front,
-.fxq-card[data-pos="2"] .fxq-front {
-  background: var(--fx-bg-2);
+.fxq-face > * {
+  transition: opacity 0.35s var(--fx-ease-out);
+}
+
+.fxq-stars {
+  color: var(--fxq-orange);
+  letter-spacing: 0.22em;
+  font-size: 1.15rem;
+  line-height: 1;
 }
 .fxq-quote-mark {
-  font: 800 6rem/0.6 var(--fx-font-display);
-  color: var(--fx-ink-3);
-  block-size: 2.4rem;
+  font: 800 4rem/0.7 var(--fx-font-display);
+  color: var(--frx-accent);
 }
-.fxq-stars {
-  color: var(--fxq-orange, #f08a24);
-  letter-spacing: 0.25em;
-  font-size: 1.2rem;
-}
-.fxq-text {
+.fxq-lead-quote {
+  align-self: center;
   margin: 0;
-  font: 700 clamp(1.25rem, 0.9rem + 1.5vw, 2.1rem) / 1.18 var(--fx-font-display);
+  font: 700 clamp(1.35rem, 1rem + 1.45vw, 2.15rem) / 1.2 var(--fx-font-display);
   font-stretch: 87%;
   letter-spacing: -0.008em;
-  overflow-wrap: anywhere;
-  display: -webkit-box;
-  -webkit-line-clamp: 9;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  overflow-wrap: break-word;
+  text-wrap: pretty;
 }
-.fxq-turn {
+.fxq-full {
+  align-self: center;
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: break-word;
+  font-weight: 500;
+  line-height: 1.6;
+  user-select: text;
+}
+.fxq-full[data-size="l"] {
+  font-size: clamp(1.1rem, 0.95rem + 0.55vw, 1.4rem);
+}
+.fxq-full[data-size="m"] {
+  font-size: clamp(1.02rem, 0.95rem + 0.3vw, 1.2rem);
+}
+.fxq-full[data-size="s"] {
+  font-size: clamp(0.98rem, 0.94rem + 0.15vw, 1.08rem);
+  line-height: 1.58;
+}
+.fxq-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.9rem 1rem;
+}
+.fxq-who {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-inline-size: 0;
+}
+.fxq-who b {
+  display: block;
+  font-size: 1.02rem;
+  line-height: 1.25;
+}
+.fxq-who small {
+  display: block;
   color: var(--fx-ink-3);
+  font-size: 0.86rem;
+  line-height: 1.35;
 }
-.fxq-back .fxq-turn {
-  color: rgb(255 255 255 / 0.75);
+.fxq-back .fxq-who small {
+  color: rgb(255 255 255 / 0.82);
 }
 .fxq-avatar {
+  flex: none;
   display: grid;
   place-items: center;
-  inline-size: clamp(7rem, 14vw, 10rem);
-  block-size: clamp(7rem, 14vw, 10rem);
-  border: 3px solid #fff;
+  inline-size: 3rem;
+  block-size: 3rem;
   border-radius: 50%;
   overflow: hidden;
-  background: var(--fx-blue-deep);
-  box-shadow: 5px 5px 0 var(--fx-line-strong);
-  font: 800 2.6rem/1 var(--fx-font-display);
+  background: #dbe6fd;
+  color: #14316f;
+  font: 800 1.05rem/1 var(--fx-font-display);
 }
 .fxq-avatar img {
   inline-size: 100%;
   block-size: 100%;
   object-fit: cover;
 }
-.fxq-name {
-  font: 800 clamp(1.8rem, 1rem + 2.4vw, 3.2rem) / 0.95 var(--fx-font-display);
-  font-stretch: 75%;
-  text-transform: uppercase;
+.fxq-turn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-block-size: 2.75rem;
+  padding: 0.5rem 1.05rem;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--frx-accent-ink);
+  font: 700 0.86rem/1 var(--fx-font-body);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background-color 0.25s var(--fx-ease-out),
+    color 0.25s var(--fx-ease-out);
 }
-.fxq-role {
-  font-size: 1.02rem;
-  color: rgb(255 255 255 / 0.9);
+.fxq-turn:hover {
+  background: var(--frx-accent);
+  color: #fff;
+}
+.fxq-back .fxq-turn {
+  color: #fff;
+}
+.fxq-back .fxq-turn:hover {
+  background: #fff;
+  color: #1c4bb8;
 }
 
-/* ---- empty state: honest ghost cards -------------------------------------------- */
+/* ---- empty state --------------------------------------------------------------------------- */
 .fxq--empty .fxq-wrap {
   grid-template-columns: 1fr;
-  gap: clamp(1.5rem, 4vw, 3rem);
-}
-.fxq-ghosts {
-  position: relative;
-  min-block-size: clamp(9rem, 20vw, 14rem);
-  max-inline-size: 38rem;
-}
-.fxq-ghost {
-  position: absolute;
-  inset-block-start: 0;
-  inset-inline-start: 0;
-  inline-size: min(100%, 24rem);
-  block-size: clamp(8rem, 18vw, 12rem);
-  border: 2.5px dashed var(--fx-line-strong);
-  border-radius: var(--fx-radius-4);
-  background: var(--fx-bg);
-}
-.fxq-ghost--b {
-  transform: translate(1.6rem, 1.2rem) rotate(2deg);
-}
-.fxq-ghost--c {
-  transform: translate(3.2rem, 2.4rem) rotate(4deg);
-}
-.fxq-ghost--a {
-  display: grid;
-  align-content: center;
-  gap: 0.55rem;
-  padding: 1.1rem 1.4rem;
-  border-style: solid;
-  border-color: var(--fx-ink);
-  box-shadow: 6px 6px 0 var(--fx-line-strong);
-}
-.fxq-ghost--a b {
-  font: 800 3.4rem/0.5 var(--fx-font-display);
-  color: var(--fx-ink-3);
-  block-size: 1.6rem;
-}
-.fxq-ghost--a i {
-  display: block;
-  block-size: 0.6rem;
-  border-radius: 99px;
-  background: var(--fx-line-strong);
-}
-.fxq-ghost--a i:nth-of-type(2) {
-  inline-size: 82%;
-}
-.fxq-ghost--a i:nth-of-type(3) {
-  inline-size: 56%;
 }
 .fxq-empty-copy {
   display: grid;
@@ -244,42 +337,29 @@
 
 @media (max-width: 900px) {
   .fxq-wrap {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .fxq-deck {
-    padding-inline-end: 1.4rem;
+    padding: 0 1rem 1.2rem 0;
+  }
+  .fxq-card[data-pos="1"] {
+    transform: translate(0.5rem, 0.6rem) rotate(0.9deg) scale(0.98);
+  }
+  .fxq-card[data-pos="2"] {
+    transform: translate(1rem, 1.2rem) rotate(1.8deg) scale(0.96);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .fxq-flip {
+  .fxq-card,
+  .fxq-inner,
+  .fxq-face,
+  .fxq-face > * {
     transition: none;
   }
-}
-
-/* ===== a very small, restrained orange: a supporting detail, never a new brand colour ===== */
-.fxq {
-  --fxq-orange: #f08a24;
-}
-/* a small bookmark tab on the front of each card */
-.fxq-front::before {
-  content: "";
-  position: absolute;
-  inset-block-start: -2.5px;
-  inset-inline-start: clamp(1.4rem, 3vw, 2.6rem);
-  inline-size: 2.2rem;
-  block-size: 6px;
-  border-radius: 0 0 4px 4px;
-  background: var(--fxq-orange);
-}
-/* a tiny dot before the "Turn the card over" hint and on the turn-over cue */
-.fxq-hint::before,
-.fxq-front .fxq-turn::before {
-  content: "";
-  display: inline-block;
-  inline-size: 0.42rem;
-  block-size: 0.42rem;
-  margin-inline-end: 0.5rem;
-  border-radius: 50%;
-  background: var(--fxq-orange);
-  vertical-align: 0.12em;
+  .fxq-inner {
+    transform: none !important;
+  }
+  .fxq-back {
+    transform: none;
+  }
 }

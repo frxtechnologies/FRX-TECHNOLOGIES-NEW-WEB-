@@ -209,8 +209,8 @@ export const getServices = cache(async (): Promise<Service[]> => {
 
 /** Old roles that predate the corrected titles; mapped at read time as well as in the migration. */
 const ROLE_FIX: Record<string, Record<string, string>> = {
-  "Feroze Mohiuddin": { Founder: "Founder & CEO", CTO: "Founder & CEO", "Founder & CTO": "Founder & CEO" },
-  "Raaef Usman": { "Co-Founder": "Co-Founder & Director", "Co-founder": "Co-Founder & Director", CEO: "Co-Founder & Director", CTO: "Co-Founder & Director", "Co-Founder & CTO": "Co-Founder & Director" },
+  "Feroze Mohiuddin": { Founder: "Founder & CEO", CTO: "Founder & CEO", "Founder & CTO": "Founder & CEO", "Founder/CEO": "Founder & CEO" },
+  "Raaef Usman": { "Co-Founder": "Co-Founder & Director", "Co-founder": "Co-Founder & Director", CEO: "Co-Founder & Director", CTO: "Co-Founder & Director", "Co-Founder & CTO": "Co-Founder & Director", "Co-Founder/Director": "Co-Founder & Director" },
 };
 
 /**

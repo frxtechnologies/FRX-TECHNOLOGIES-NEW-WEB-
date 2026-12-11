@@ -5,8 +5,10 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { SERVICE_LABEL, type Service } from "@/lib/services";
 import { useArtLife } from "@/components/motion/use-art-life";
 import { ServiceScene } from "./service-scene";
+import { ServiceMini } from "./service-mini";
 import "./service-scene.css";
 import "./services-explorer.css";
+import "./service-mini.css";
 
 const TONES = ["tint", "ink", "blue", "paper"] as const;
 export type ExplorerService = Service & { artUrl?: string | null };
@@ -20,6 +22,11 @@ export type ExplorerService = Service & { artUrl?: string | null };
  * transition: the text of the selected service is on screen immediately and every service's text is in
  * the page for search engines (inactive panels are only `hidden`).
  *
+ * Every service has its own tiny visual: a miniature beside its name (animating while it is selected or
+ * hovered), a pop-up preview card when a mouse rests on — or the keyboard focuses — a service that is not
+ * already open, and a larger live miniature floating over the open service's scene. Touch screens get the
+ * miniatures and the floating card; nothing depends on hover.
+ *
  * Keyboard: the selector is a proper tablist (arrow keys / Home / End; the selected tab is the only tab
  * stop). Only the visible scene's artwork is animated, so choosing a service costs almost nothing.
  */
@@ -29,6 +36,12 @@ export function ServicesExplorer({ services }: { services: ExplorerService[] }) 
   const panel = useRef<HTMLDivElement>(null);
   const first = useRef(true);
   const root = useRef<HTMLElement>(null);
+  // the pop-up preview: which service, and how far down the list it sits
+  const [peek, setPeek] = useState<{ i: number; top: number } | null>(null);
+  const showPeek = (i: number) => {
+    const tab = tabs.current[i];
+    if (tab) setPeek({ i, top: tab.offsetTop + tab.offsetHeight / 2 });
+  };
   useArtLife(panel, [active]); // life loops (bobbing, blinking…) only for the scene on screen
 
   // the blue line draws itself once, the first time the section is on screen (one-shot, not scroll-scrubbed)
@@ -91,7 +104,7 @@ export function ServicesExplorer({ services }: { services: ExplorerService[] }) 
           <h2 id="fxse-title" className="fxse-h fx-d1 fx-up" data-fx="reveal-lines">
             What we make <span className="fxse-blue">possible.</span>
           </h2>
-          <p className="fx-lead fxse-lead">Choose a service to see what it covers.</p>
+          <p className="fx-lead fxse-lead">Pick a service to see what it covers.</p>
           {/* a blue line that draws itself beneath the heading and ends at the selector */}
           <svg className="fxse-line" viewBox="0 0 1000 44" aria-hidden="true" focusable="false">
             <path pathLength="1" d="M0 28C150 28 190 8 360 8S640 38 810 22 960 12 1000 22" />
@@ -100,6 +113,7 @@ export function ServicesExplorer({ services }: { services: ExplorerService[] }) 
         </header>
 
         <div className="fxse-grid">
+          <div className="fxse-rail" onPointerLeave={() => setPeek(null)}>
           <div className="fxse-tabs" role="tablist" aria-label="Services" onKeyDown={onKey} style={{ "--p": (active + 1) / services.length } as React.CSSProperties}>
             {services.map((s, i) => (
               <button
@@ -114,11 +128,21 @@ export function ServicesExplorer({ services }: { services: ExplorerService[] }) 
                 aria-controls={`fxse-panel-${s.slug}`}
                 tabIndex={active === i ? 0 : -1}
                 data-on={active === i}
+                data-peek={peek?.i === i}
                 className="fxse-tab"
-                onClick={() => choose(i)}
+                onClick={() => {
+                  setPeek(null);
+                  choose(i);
+                }}
+                onPointerEnter={(e) => e.pointerType === "mouse" && showPeek(i)}
+                onFocus={(e) => e.currentTarget.matches(":focus-visible") && showPeek(i)}
+                onBlur={() => setPeek(null)}
                 // a mouse press selects immediately (a click can be lost if the page is still gliding); touch uses click
                 onPointerDown={(e) => e.pointerType === "mouse" && choose(i)}
               >
+                <span className={`fxse-mini ${active === i || peek?.i === i ? "smini-live" : ""}`} aria-hidden="true">
+                  <ServiceMini slug={s.slug} />
+                </span>
                 <span className="fxse-n fx-tabular">{s.index}</span>
                 <span className="fxse-t">{SERVICE_LABEL[s.slug]}</span>
                 <span className="fxse-arr" aria-hidden="true">
@@ -126,6 +150,22 @@ export function ServicesExplorer({ services }: { services: ExplorerService[] }) 
                 </span>
               </button>
             ))}
+          </div>
+
+            {/* the pop-up preview (mouse / keyboard on wide screens). Decorative: everything in it is also in the panel. */}
+            {peek && peek.i !== active && services[peek.i] && (
+              <div className="fxse-peek" style={{ top: peek.top }} aria-hidden="true" key={peek.i}>
+                <span className="fxse-peek-art smini-live">
+                  <ServiceMini slug={services[peek.i].slug} />
+                </span>
+                <span className="fxse-peek-tag">{services[peek.i].tagline}</span>
+                <span className="fxse-peek-chips">
+                  {services[peek.i].capabilities.slice(0, 2).map((c) => (
+                    <span key={c}>{c}</span>
+                  ))}
+                </span>
+              </div>
+            )}
           </div>
 
           <div className="fxse-stage">
@@ -139,8 +179,14 @@ export function ServicesExplorer({ services }: { services: ExplorerService[] }) 
                 hidden={active !== i}
                 className="fxse-panel"
               >
-                <div className="fxsp-scene" data-tone={TONES[i % TONES.length]}>
-                  <ServiceScene slug={s.slug} art={s.art} artUrl={s.artUrl} />
+                <div className="fxse-visual">
+                  <div className="fxsp-scene" data-tone={TONES[i % TONES.length]}>
+                    <ServiceScene slug={s.slug} art={s.art} artUrl={s.artUrl} />
+                  </div>
+                  {/* the same miniature, large and alive, floating over the corner of the scene */}
+                  <div className={`fxse-float ${active === i ? "smini-live" : ""}`} aria-hidden="true">
+                    <ServiceMini slug={s.slug} />
+                  </div>
                 </div>
 
                 <div className="fxse-copy">

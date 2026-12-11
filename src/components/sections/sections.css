@@ -68,36 +68,6 @@
   overflow: visible;
   pointer-events: none;
 }
-.fxa-text {
-  max-inline-size: 26em;
-  font-size: clamp(1.8rem, 1rem + 3.3vw, 4.1rem);
-  line-height: 1.06;
-  font-weight: 700;
-  padding-block-start: clamp(1rem, 3vw, 2.5rem);
-}
-.fxa-btn {
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-.fxa-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1.5rem 2rem;
-}
-.fxa-flowwrap {
-  inline-size: min(19rem, 78%);
-  margin-block-start: 0.5rem;
-  pointer-events: none;
-}
-@media (min-width: 768px) {
-  .fxa-flowwrap {
-    margin-inline-start: auto;
-    inline-size: min(22rem, 36%);
-  }
-}
-
 /* empty state */
 .fxw-empty {
   display: grid;
@@ -488,6 +458,13 @@
 }
 .fxf-figure[data-tone="blue"] .fxf-spark path {
   stroke: #fff;
+}
+.fxf-name a {
+  color: inherit;
+  text-decoration: none;
+}
+.fxf-name a:hover {
+  color: var(--frx-accent);
 }
 .fxf-name {
   font-size: clamp(2rem, 1rem + 3vw, 4rem);
@@ -1408,14 +1385,6 @@
 }
 .fxo-word:nth-child(3) .fxo-l:last-child {
   color: var(--fx-blue-bright);
-}
-.fxo-logoRow {
-  display: flex;
-  justify-content: flex-start;
-}
-.fxo-biglogo {
-  inline-size: min(26rem, 70vw);
-  cursor: pointer;
 }
 .fxo-soc {
   display: inline-flex;

@@ -20,6 +20,8 @@
 .fx-root {
   /* ===== 1. BRAND PRIMITIVES (theme-independent) ======================== */
   --fx-blue: #045cec;          /* sampled from the X of the official logo   */
+  --frx-accent: #2f6beb;       /* the FRX interface accent                  */
+  --frx-accent-ink: #1e55c9;   /* the same, darkened for small text         */
   --fx-blue-bright: #008cff;   /* the lit leading edge of the X             */
   --fx-blue-deep: #0433a8;
   --fx-black: #08090c;
@@ -192,6 +194,7 @@
 /* ===== DARK THEME ======================================================== */
 .fx-root[data-fx-theme="dark"],
 :root[data-theme="dark"] .fx-root {
+  --frx-accent-ink: #9dbcff;
   --fx-bg: #08090c;            /* near-black, deliberately not grey */
   --fx-bg-2: #0f1116;
   --fx-surface: #14161c;

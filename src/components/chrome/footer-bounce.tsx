@@ -3,15 +3,14 @@
 import Link from "next/link";
 import { useRef } from "react";
 import { gsap, useMotion } from "@/lib/gsap";
-import { FrxLogo } from "@/components/brand/frx-logo";
 
 const WORDS = ["Build.", "Automate.", "Scale."] as const;
 
 /**
  * The closing statement. Giant letters that behave like rubber: they drop in from
  * above with a true bounce (and squash on landing), then hop whenever the cursor
- * brushes them — or a finger taps them. The full white FRX logo lands below with
- * an elastic squash-and-stretch.
+ * brushes them — or a finger taps them. (The FRX logo appears once, in the footer
+ * columns below.)
  *
  * It is real text (screen readers get "Build. Automate. Scale."; each letter is
  * aria-hidden decoration), visible without JavaScript, and under reduced motion the
@@ -27,10 +26,8 @@ export function FooterBounce({ email }: { email: string }) {
         const el = root.current;
         if (!el) return;
         const letters = gsap.utils.toArray<HTMLElement>(el.querySelectorAll(".fxo-l"));
-        const logo = el.querySelector<HTMLElement>(".fxo-biglogo");
 
         gsap.set(letters, { yPercent: -170, opacity: 0, transformOrigin: "50% 100%" });
-        if (logo) gsap.set(logo, { opacity: 0, scaleY: 0.5, scaleX: 1.14, transformOrigin: "50% 100%" });
 
         const squash = (l: HTMLElement) =>
           gsap
@@ -43,8 +40,7 @@ export function FooterBounce({ email }: { email: string }) {
           .timeline({
             scrollTrigger: { trigger: el, start: "top 82%", once: true },
           })
-          .to(letters, { yPercent: 0, opacity: 1, duration: 1.15, ease: "bounce.out", stagger: { each: 0.045 } }, 0)
-          .to(logo, { opacity: 1, scaleY: 1, scaleX: 1, duration: 1.5, ease: "elastic.out(1, 0.38)" }, 0.65);
+          .to(letters, { yPercent: 0, opacity: 1, duration: 1.15, ease: "bounce.out", stagger: { each: 0.045 } }, 0);
 
         // hop on contact: pointer-enter works for a mouse and for a tap
         const cleanups: Array<() => void> = [];
@@ -53,16 +49,12 @@ export function FooterBounce({ email }: { email: string }) {
           l.addEventListener("pointerenter", on);
           cleanups.push(() => l.removeEventListener("pointerenter", on));
         });
-        // tapping the logo makes the whole line jump in a wave
-        const wave = () => letters.forEach((l, i) => gsap.delayedCall(i * 0.03, () => squash(l)));
-        logo?.addEventListener("click", wave);
 
         return () => {
           st.scrollTrigger?.kill();
           st.kill();
           cleanups.forEach((f) => f());
-          logo?.removeEventListener("click", wave);
-          gsap.set([...letters, ...(logo ? [logo] : [])], { clearProps: "opacity,transform,translate,scale" });
+          gsap.set(letters, { clearProps: "opacity,transform,translate,scale" });
         };
       },
     },
@@ -94,10 +86,6 @@ export function FooterBounce({ email }: { email: string }) {
             ))}
           </span>
         ))}
-      </div>
-
-      <div className="fx-container fxo-logoRow">
-        <FrxLogo className="fxo-biglogo" sizes="(max-width: 640px) 70vw, 420px" />
       </div>
     </div>
   );

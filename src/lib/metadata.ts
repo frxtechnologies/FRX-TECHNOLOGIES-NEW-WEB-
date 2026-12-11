@@ -10,10 +10,11 @@ import { SITE } from "@/lib/site";
  * can't drift back out of sync per-page again.
  */
 export const OG_IMAGE = {
-  url: "/brand/og.jpg",
+  url: "/brand/frx-share.jpg",
   width: 1200,
   height: 630,
-  alt: "FRX Technologies — Build. Automate. Scale.",
+  type: "image/jpeg",
+  alt: "FRX Technologies, a software company in Lahore. Build. Automate. Scale.",
 } as const;
 
 export function pageMetadata({

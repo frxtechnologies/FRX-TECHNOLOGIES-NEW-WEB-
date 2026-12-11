@@ -1,0 +1,217 @@
+/* Founder profile pages and the Lahore page. Prefix .fxpf-. */
+
+.fxpf {
+  background: var(--fx-bg);
+  color: var(--fx-ink);
+  padding-block: clamp(1.5rem, 4vw, 3.5rem) clamp(3rem, 6vw, 5.5rem);
+}
+.fxpf-hero {
+  display: grid;
+  gap: clamp(1.75rem, 5vw, 4rem);
+  align-items: center;
+}
+@media (min-width: 860px) {
+  .fxpf-hero {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  }
+}
+.fxpf-copy,
+.fxpf-solo {
+  display: grid;
+  gap: 1.1rem;
+  justify-items: start;
+  min-inline-size: 0;
+}
+.fxpf-eyebrow {
+  color: var(--frx-accent-ink);
+}
+.fxpf-name {
+  font-family: var(--fx-font-display);
+  font-weight: 800;
+  font-stretch: 75%;
+  text-transform: uppercase;
+  font-size: clamp(3rem, 1.4rem + 7vw, 7rem);
+  line-height: 0.9;
+  text-wrap: balance;
+}
+.fxpf-name--long {
+  font-size: clamp(2.4rem, 1.2rem + 5vw, 5.4rem);
+  max-inline-size: 18ch;
+}
+.fxpf-lead {
+  font-size: clamp(1.15rem, 1rem + 0.8vw, 1.6rem);
+  font-weight: 600;
+  line-height: 1.45;
+  max-inline-size: 36rem;
+}
+.fxpf-text {
+  color: var(--fx-ink-2);
+  font-size: 1.06rem;
+  line-height: 1.65;
+  max-inline-size: 36rem;
+}
+.fxpf-text a,
+.fxpf-more a {
+  color: var(--frx-accent-ink);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.fxpf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-block-start: 0.4rem;
+}
+.fxpf-photo {
+  position: relative;
+  justify-self: center;
+  inline-size: min(100%, 30rem);
+  aspect-ratio: 4 / 5;
+  border-radius: 24px;
+  overflow: hidden;
+  background: linear-gradient(165deg, #2f6beb, #1c4bb8);
+}
+.fxpf-photo img {
+  object-fit: cover;
+  object-position: 50% 12%;
+}
+
+.fxpf-band {
+  background: var(--fx-bg);
+  color: var(--fx-ink);
+  padding-block: clamp(2.5rem, 5vw, 4.5rem);
+  border-block-start: 1px solid var(--fx-line);
+}
+.fxpf-h {
+  margin-block-end: clamp(1.2rem, 3vw, 2rem);
+  font-family: var(--fx-font-display);
+  font-weight: 800;
+  font-stretch: 75%;
+  text-transform: uppercase;
+  font-size: clamp(2rem, 1.3rem + 2.8vw, 3.6rem);
+  line-height: 0.95;
+  text-wrap: balance;
+}
+.fxpf-services {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: 0.8rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fxpf-services a,
+.fxpf-chips a {
+  display: grid;
+  align-content: start;
+  gap: 0.35rem;
+  block-size: 100%;
+  padding: 1.05rem 1.15rem;
+  border: 1px solid var(--fx-line-strong);
+  border-radius: 14px;
+  background: var(--fx-surface);
+  color: var(--fx-ink);
+  text-decoration: none;
+  transition:
+    border-color 0.25s var(--fx-ease-out),
+    transform 0.35s var(--fx-ease-out);
+}
+.fxpf-services a:hover,
+.fxpf-chips a:hover {
+  border-color: var(--frx-accent);
+  transform: translateY(-3px);
+}
+.fxpf-services span,
+.fxpf-chips span {
+  color: var(--fx-ink-2);
+  font-size: 0.94rem;
+  line-height: 1.5;
+}
+.fxpf-chips {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: 0.7rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fxpf-rules {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block-start: 1px solid var(--fx-line-strong);
+}
+.fxpf-rules li {
+  display: grid;
+  gap: 0.25rem;
+  padding-block: 1rem;
+  border-block-end: 1px solid var(--fx-line);
+}
+.fxpf-rules span {
+  color: var(--fx-ink-2);
+  line-height: 1.6;
+}
+@media (min-width: 760px) {
+  .fxpf-rules li {
+    grid-template-columns: 17rem minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+}
+.fxpf-reviews {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: 0.9rem;
+}
+.fxpf-reviews figure {
+  display: grid;
+  gap: 1rem;
+  align-content: space-between;
+  margin: 0;
+  padding: 1.3rem;
+  border: 1px solid var(--fx-line-strong);
+  border-radius: 16px;
+  background: var(--fx-surface);
+}
+.fxpf-reviews blockquote {
+  margin: 0;
+  white-space: pre-line;
+  line-height: 1.6;
+}
+.fxpf-reviews figcaption {
+  display: grid;
+  gap: 0.1rem;
+}
+.fxpf-reviews figcaption span {
+  color: var(--fx-ink-3);
+  font-size: 0.9rem;
+}
+.fxpf-faq {
+  display: grid;
+  gap: 1.4rem;
+  margin: 0;
+  max-inline-size: 46rem;
+}
+.fxpf-faq dt {
+  margin-block-end: 0.35rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+.fxpf-faq dd {
+  margin: 0;
+  color: var(--fx-ink-2);
+  line-height: 1.65;
+}
+.fxpf-more {
+  margin-block-start: 1.6rem;
+  color: var(--fx-ink-2);
+  line-height: 1.7;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fxpf-services a,
+  .fxpf-chips a {
+    transition: none;
+  }
+}

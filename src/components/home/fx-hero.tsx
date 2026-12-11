@@ -276,7 +276,7 @@ export function FxHero({ content, images }: HeroProps) {
       <div className="fxh-stage fx-container">
         <p className="fxh-eyebrow fx-label" data-hide>
           <span className="fxh-dot" aria-hidden="true" />
-          FRX Technologies<span className="fxh-eyebrow-extra"> · software &amp; technology</span>
+          FRX Technologies<span className="fxh-eyebrow-extra"> · Lahore</span>
         </p>
 
         <div className="fxh-zone">

@@ -114,9 +114,10 @@
    top margin hands the overshoot back, so the three rows keep the headline's
    rhythm and the hero fits the viewport. */
 .fxh-char--window {
-  height: 1.02em;
-  margin-block-start: -0.26em;
-  margin-inline-start: 0.04em;
+  height: 0.98em;
+  /* sits a little lower and further right than the word, so it never covers the line above the headline */
+  margin-block-start: -0.12em;
+  margin-inline-start: 0.46em;
 }
 .fxh-char--bot {
   height: 1.1em;

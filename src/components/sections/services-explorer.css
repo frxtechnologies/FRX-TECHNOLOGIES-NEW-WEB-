@@ -3,25 +3,14 @@
 
 .fxse {
   position: relative;
-  /* not a flat white page: a soft FRX-blue wash that deepens toward the panel, over a faint blueprint grid */
-  background: linear-gradient(180deg, var(--fx-bg) 0%, color-mix(in srgb, var(--fx-blue) 8%, var(--fx-bg)) 100%);
+  /* a clean light ground with one soft pool of FRX blue behind the stage — no grid, no board texture */
+  background:
+    radial-gradient(60% 46% at 78% 58%, color-mix(in srgb, var(--frx-accent) 10%, transparent), transparent 70%),
+    var(--fx-bg);
   color: var(--fx-ink);
   padding-block: var(--fx-section-y);
   overflow-x: clip;
   isolation: isolate;
-}
-.fxse::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background-image:
-    linear-gradient(rgb(4 92 236 / 0.07) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(4 92 236 / 0.07) 1px, transparent 1px);
-  background-size: 48px 48px;
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%);
-  mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%);
 }
 .fxse-head {
   display: grid;
@@ -181,7 +170,7 @@
 .fxse-panel[hidden] {
   display: none;
 }
-.fxse-panel .fxsp-scene {
+.fxse-visual {
   order: -1;
 }
 .fxse-copy {
@@ -294,6 +283,9 @@
     gap: 0.3rem;
     margin: 0;
     padding: 0;
+    position: relative;
+  }
+  .fxse-rail {
     position: sticky;
     inset-block-start: calc(var(--nav-h-compact, 3.5rem) + 1.5rem);
   }
@@ -381,7 +373,7 @@
     grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
     align-items: center;
   }
-  .fxse-panel .fxsp-scene {
+  .fxse-visual {
     order: 0;
     grid-column: 2;
     grid-row: 1;
@@ -394,6 +386,115 @@
 @media (prefers-reduced-motion: reduce) {
   .fxse-tab,
   .fxse-arr {
+    transition: none;
+  }
+}
+
+/* ---- the tiny visuals -------------------------------------------------------------------- */
+.fxse-rail {
+  position: relative;
+  min-inline-size: 0;
+}
+.fxse-mini {
+  flex: none;
+  display: block;
+  inline-size: 3.1rem;
+  transition: transform 0.35s var(--fx-ease-spring);
+}
+.fxse-tab {
+  padding-inline-start: 0.55rem;
+}
+.fxse-tab:hover .fxse-mini,
+.fxse-tab[data-peek="true"] .fxse-mini {
+  transform: scale(1.12) rotate(-3deg);
+}
+
+.fxse-visual {
+  position: relative;
+  min-inline-size: 0;
+}
+.fxse-float {
+  position: absolute;
+  inset-inline-start: -0.4rem;
+  inset-block-end: -0.7rem;
+  inline-size: clamp(6.6rem, 24%, 9.5rem);
+  filter: drop-shadow(0 14px 22px rgb(20 40 90 / 0.22));
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fxse-float.smini-live {
+    animation: fxse-bob 5s ease-in-out infinite;
+  }
+}
+@keyframes fxse-bob {
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+.fxse-peek {
+  display: none;
+}
+@media (min-width: 1024px) and (hover: hover) {
+  .fxse-peek {
+    position: absolute;
+    inset-inline-start: calc(100% + 0.9rem);
+    z-index: 5;
+    display: grid;
+    gap: 0.6rem;
+    inline-size: 15rem;
+    padding: 0.75rem;
+    border: 1px solid color-mix(in srgb, var(--frx-accent) 30%, var(--fx-line));
+    border-radius: 14px;
+    background: var(--fx-surface);
+    box-shadow: 0 24px 44px -18px rgb(16 40 90 / 0.4);
+    translate: 0 -50%;
+    pointer-events: none;
+    animation: fxse-peek 0.35s var(--fx-ease-out) both;
+  }
+  .fxse-peek::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: -6px;
+    inset-block-start: calc(50% - 5px);
+    inline-size: 10px;
+    block-size: 10px;
+    background: var(--fx-surface);
+    border-inline-start: 1px solid color-mix(in srgb, var(--frx-accent) 30%, var(--fx-line));
+    border-block-end: 1px solid color-mix(in srgb, var(--frx-accent) 30%, var(--fx-line));
+    rotate: 45deg;
+  }
+}
+.fxse-peek-art {
+  display: block;
+}
+.fxse-peek-tag {
+  font: 700 0.95rem/1.3 var(--fx-font-body);
+  color: var(--fx-ink);
+}
+.fxse-peek-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+.fxse-peek-chips span {
+  padding: 0.28rem 0.55rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--frx-accent) 10%, transparent);
+  color: var(--frx-accent-ink);
+  font: 600 0.72rem/1.25 var(--fx-font-body);
+}
+@keyframes fxse-peek {
+  from {
+    opacity: 0;
+    transform: translateX(-8px) scale(0.97);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fxse-peek {
+    animation: none;
+  }
+  .fxse-mini {
     transition: none;
   }
 }

@@ -4,8 +4,8 @@
 
 /* ---- the scene panel (all sizes) ----------------------------------------------- */
 .fxsp-scene {
-  --p-bg: var(--fx-panel-tint, #dce7fc);
-  --p-ink: #0a0a0c;
+  --p-bg: linear-gradient(165deg, #eef3fe, #dfe8fd);
+  --p-ink: #0f1b33;
   --fxa-ink: #0a0a0c;
   --fxa-paper: #ffffff;
   position: relative;
@@ -15,23 +15,16 @@
   color: var(--p-ink);
   overflow: clip;
   isolation: isolate;
-  transition: background-color 0.6s var(--fx-ease-out);
 }
+/* four light variations so neighbouring services still feel distinct */
 .fxsp-scene[data-tone="ink"] {
-  --p-bg: #0b0d12;
-  --p-ink: #f4f2ed;
-  --fxa-ink: #f4f2ed;
-  --fxa-paper: #1a1d25;
+  --p-bg: linear-gradient(165deg, #f7f9fe, #e9eefb);
 }
 .fxsp-scene[data-tone="blue"] {
-  --p-bg: #045cec;
-  --p-ink: #ffffff;
-  --fxa-ink: #08090c;
-  --fxa-paper: #f4f2ed;
+  --p-bg: linear-gradient(165deg, #dbe6fd, #c8d8fc);
 }
 .fxsp-scene[data-tone="paper"] {
-  --p-bg: #ffffff;
-  --p-ink: #0a0a0c;
+  --p-bg: linear-gradient(165deg, #ffffff, #f0f4fe);
 }
 .fxsp-scene-in {
   position: absolute;
@@ -42,10 +35,7 @@
   display: block;
 }
 .fxsp-bg-grid {
-  inset: 0;
-  background-image: radial-gradient(currentColor 1.2px, transparent 1.5px);
-  background-size: 22px 22px;
-  opacity: 0.13;
+  display: none;
 }
 .fxsp-bg-a {
   inset-inline-start: 22%;
@@ -53,8 +43,8 @@
   inline-size: 58%;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: var(--fx-sub);
-  opacity: 0.55;
+  background: #ffffff;
+  opacity: 0.7;
 }
 .fxsp-bg-b {
   inset-inline-end: 5%;
@@ -91,7 +81,7 @@
   font: 700 0.78rem/1 var(--fx-font-body);
   letter-spacing: 0;
   white-space: nowrap;
-  box-shadow: 3px 3px 0 var(--fx-sub);
+  box-shadow: 3px 3px 0 var(--frx-accent);
 }
 .fxsp-chip-ic {
   display: grid;
@@ -117,5 +107,30 @@
 @media (prefers-reduced-motion: reduce) {
   .fxsp-scene .fxa-flow {
     animation: none;
+  }
+}
+
+/* narrow screens: smaller tags, and the right-hand ones anchored to the right edge so none is cut off */
+@media (max-width: 560px) {
+  .fxsp-chip {
+    gap: 0.3rem;
+    padding: 0.28rem 0.55rem 0.28rem 0.28rem;
+    border-width: 2px;
+    font-size: 0.7rem;
+  }
+  .fxsp-chip-ic {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+  }
+  .fxsp-chip-ic svg {
+    inline-size: 0.85rem;
+    block-size: 0.85rem;
+  }
+  .fxsp-l--chip:nth-of-type(n) {
+    max-inline-size: 96%;
+  }
+  .fxsp-l--chip[data-side="r"] {
+    left: auto !important;
+    right: 3%;
   }
 }

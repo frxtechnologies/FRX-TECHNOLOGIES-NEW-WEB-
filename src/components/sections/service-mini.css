@@ -1,0 +1,114 @@
+/* Motion for the tiny service visuals. It runs only inside a ".smini-live" holder. */
+.smini {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  overflow: visible;
+}
+.smini .sm-pop,
+.smini .sm-spark,
+.smini .sm-dot,
+.smini .sm-bar,
+.smini .sm-move,
+.smini .sm-cursor,
+.smini .sm-rise {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.smini .sm-bar {
+  transform-origin: bottom;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .smini-live .sm-flow {
+    animation: sm-flow 1.3s linear infinite;
+  }
+  .smini-live .sm-pop {
+    animation: sm-pop 1.8s ease-in-out infinite;
+  }
+  .smini-live .sm-spark {
+    animation: sm-spin 2.6s ease-in-out infinite;
+  }
+  .smini-live .sm-dot {
+    animation: sm-dot 1.1s ease-in-out infinite;
+  }
+  .smini-live .sm-bar {
+    animation: sm-bar 1.9s ease-in-out infinite alternate;
+  }
+  .smini-live .sm-bar:nth-of-type(odd) {
+    animation-delay: -0.7s;
+  }
+  .smini-live .sm-move {
+    animation: sm-move 2.8s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  }
+  .smini-live .sm-cursor {
+    animation: sm-cursor 2.6s ease-in-out infinite;
+  }
+  .smini-live .sm-rise {
+    animation: sm-rise 2.8s ease-in-out infinite;
+  }
+  .smini-live .sm-draw {
+    stroke-dasharray: 1;
+    animation: sm-draw 2.4s ease-in-out infinite;
+  }
+}
+@keyframes sm-flow {
+  to {
+    stroke-dashoffset: -17;
+  }
+}
+@keyframes sm-pop {
+  50% {
+    transform: scale(1.16);
+  }
+}
+@keyframes sm-spin {
+  50% {
+    transform: rotate(90deg) scale(0.8);
+  }
+}
+@keyframes sm-dot {
+  40% {
+    transform: translateY(-2.5px);
+    opacity: 0.6;
+  }
+}
+@keyframes sm-bar {
+  from {
+    transform: scaleY(0.55);
+  }
+}
+@keyframes sm-move {
+  0%,
+  20% {
+    transform: translate(0, 0);
+  }
+  60%,
+  80% {
+    transform: translate(18.5px, 11px);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+@keyframes sm-cursor {
+  50% {
+    transform: translate(-7px, -6px);
+  }
+}
+@keyframes sm-rise {
+  50% {
+    transform: translateY(-2px);
+  }
+}
+@keyframes sm-draw {
+  0% {
+    stroke-dashoffset: 1;
+  }
+  55%,
+  90% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}

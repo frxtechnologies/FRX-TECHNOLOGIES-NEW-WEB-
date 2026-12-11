@@ -1,538 +1,319 @@
-/* HOW WE BUILD — a scroll-driven story on desktop (pinned, a line drawn across five stations), a compact
-   interactive stage everywhere else. Prefix .fxhb-.
-   Palette: FRX blue, white, charcoal/navy, light grey. No yellow and no palette-accent token in this section.
-   Nothing loops; the motion is the scrubbed line, state transitions, and a one-shot draw-in per illustration. */
+/* HOW WE BUILD — a natural-scroll process timeline. Prefix .fxhw-.
+   No pinning and no scroll capture. Palette: FRX blue, white, navy, cool greys (no yellow here). */
 
-.fxhb {
-  --hwb-navy: #0b1226;
-  --hwb-navy-2: #101b3a;
-  --hwb-blue: #2f7bf0;
-  /* a cool neutral ground for this section, whatever the theme's warm paper colour is */
-  --hwb-bg: #eef2f8;
+.fxhw {
+  --hw-ground: #f2f5fc;
+  --hw-line: #d5e0f7;
+  --spine-x: 1.15rem;
   position: relative;
-  background: var(--hwb-bg);
+  background: var(--hw-ground);
   color: var(--fx-ink);
-  padding-block: clamp(3rem, 6vw, 5rem);
+  padding-block: var(--fx-section-y);
   overflow-x: clip;
 }
-:root[data-theme="dark"] .fxhb {
-  --hwb-bg: #0c1220;
+:root[data-theme="dark"] .fxhw {
+  --hw-ground: #0c1220;
+  --hw-line: #23304d;
 }
-.fxhb-head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-block-end: clamp(1.2rem, 3vw, 2rem);
+.fxhw-head {
+  display: grid;
+  gap: 0.9rem;
+  justify-items: start;
+  margin-block-end: clamp(2rem, 5vw, 4.5rem);
 }
-.fxhb-eyebrow {
+.fxhw-eyebrow {
   display: inline-flex;
   align-items: center;
   gap: 0.8rem;
-  margin-block-end: 0.6rem;
   color: var(--fx-ink-2);
 }
-.fxhb-tick {
+.fxhw-tick {
   display: inline-block;
   inline-size: 2.4rem;
   block-size: 3px;
-  background: var(--fx-blue);
+  background: var(--frx-accent);
 }
-.fxhb-h {
-  font-size: clamp(2.8rem, 1rem + 6vw, 6.4rem);
+.fxhw-h {
+  font-size: clamp(3rem, 1rem + 7.4vw, 7.6rem);
   line-height: 0.86;
 }
-.fxhb-blue {
-  color: var(--fx-blue);
+.fxhw-blue {
+  color: var(--frx-accent);
 }
-.fxhb-count {
-  color: var(--fx-ink-3);
-  font: 600 1rem/1 var(--fx-font-body);
-  letter-spacing: 0.08em;
-}
-.fxhb-count b {
-  color: var(--fx-ink);
-  font-size: 1.7em;
-  font-family: var(--fx-font-display);
+.fxhw-lead {
+  color: var(--fx-ink-2);
+  max-inline-size: 34rem;
 }
 
-.fxhb-stage {
-  display: grid;
-  gap: 1rem;
-  min-inline-size: 0;
-}
-
-/* ---- selector: a swipeable row of pills on small screens -------------------------------- */
-.fxhb-nav {
+/* ---- the list and its spine ----------------------------------------------------------------- */
+.fxhw-list {
   position: relative;
-  min-inline-size: 0;
-}
-.fxhb-rail,
-.fxhb-track {
-  display: none;
-}
-.fxhb-tabs {
-  display: flex;
-  gap: 0.5rem;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x proximity;
-  scrollbar-width: none;
-  margin-inline: calc(var(--fx-gutter, 1.25rem) * -1);
-  padding: 0.3rem var(--fx-gutter, 1.25rem) 0.4rem;
-}
-.fxhb-tabs::-webkit-scrollbar {
-  display: none;
-}
-.fxhb-tab {
-  flex: none;
-  scroll-snap-align: center;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  min-block-size: 2.9rem;
-  padding: 0.55rem 1.05rem 0.55rem 0.8rem;
-  border: 1.5px solid var(--fx-line-strong);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--fx-ink);
-  font: 700 0.92rem/1.1 var(--fx-font-body);
-  white-space: nowrap;
-  text-align: start;
-  cursor: pointer;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-  transition:
-    background-color 0.25s var(--fx-ease-out),
-    color 0.25s var(--fx-ease-out),
-    border-color 0.25s var(--fx-ease-out);
-}
-.fxhb-n {
-  color: var(--fx-blue);
-  font-size: 0.74rem;
-  letter-spacing: 0.06em;
-}
-.fxhb-tab:hover {
-  border-color: var(--fx-ink);
-}
-.fxhb-tab[data-on="true"] {
-  background: var(--hwb-navy);
-  border-color: var(--hwb-navy);
-  color: #fff;
-}
-.fxhb-tab[data-on="true"] .fxhb-n {
-  color: #8fc2ff;
-}
-.fxhb-tab:focus-visible,
-.fxhb-next:focus-visible {
-  outline: 3px solid var(--fx-blue);
-  outline-offset: 2px;
-}
-
-/* ---- the card: blueprint panel + explanation --------------------------------------------- */
-.fxhb-card {
   display: grid;
-  gap: 0;
-  min-inline-size: 0;
-  border: 1px solid var(--fx-line);
-  border-radius: var(--fx-radius-4, 12px);
-  background: var(--fx-surface);
-  box-shadow: var(--fx-shadow-sm);
-  overflow: clip;
+  gap: clamp(2.75rem, 7vw, 6rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-.fxhb-art {
-  position: relative;
-  aspect-ratio: 16 / 9;
-  background:
-    linear-gradient(rgb(143 194 255 / 0.08) 1px, transparent 1px) 0 0 / 28px 28px,
-    linear-gradient(90deg, rgb(143 194 255 / 0.08) 1px, transparent 1px) 0 0 / 28px 28px,
-    radial-gradient(120% 90% at 20% 0%, var(--hwb-navy-2), var(--hwb-navy));
-  border-block-end: 1px solid var(--fx-line);
-}
-.fxhb-art::after {
-  /* a blue light edge along the top of the panel */
-  content: "";
+.fxhw-spine {
   position: absolute;
-  inset-inline: 0;
-  inset-block-start: 0;
-  block-size: 3px;
-  background: linear-gradient(90deg, transparent, var(--hwb-blue), transparent);
+  inset-block: 0.4rem;
+  inset-inline-start: calc(var(--spine-x) - 1.5px);
+  inline-size: 3px;
+  border-radius: 3px;
+  background: var(--hw-line);
 }
-.fxhb-layer {
+.fxhw-fill {
   position: absolute;
   inset: 0;
-  opacity: 0;
-  visibility: hidden;
-  transform: translate3d(28px, 0, 0);
-  transition:
-    opacity 0.35s var(--fx-ease-out),
-    transform 0.5s var(--fx-ease-out),
-    visibility 0s linear 0.35s;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #8fb4ff, var(--frx-accent) 22%);
+  transform-origin: top;
 }
-.fxhb-layer[data-state="before"] {
-  transform: translate3d(-28px, 0, 0);
-}
-.fxhb-layer[data-state="on"] {
-  opacity: 1;
-  visibility: visible;
-  transform: none;
-  transition:
-    opacity 0.45s var(--fx-ease-out) 0.08s,
-    transform 0.6s var(--fx-ease-out) 0.08s,
-    visibility 0s;
-}
-.fxhb-svg {
-  position: absolute;
-  inset: 4% 4%;
-  inline-size: 92%;
-  block-size: 92%;
-  overflow: visible;
-}
-.fxhb-panels {
+.fxhw-step {
+  position: relative;
   display: grid;
+  gap: 1.25rem;
+  padding-inline-start: calc(var(--spine-x) * 2 + 0.75rem);
   min-inline-size: 0;
 }
-.fxhb-panel {
-  grid-area: 1 / 1;
+.fxhw-node {
+  position: absolute;
+  inset-block-start: -0.25rem;
+  inset-inline-start: 0;
   display: grid;
-  align-content: start;
+  place-items: center;
+  inline-size: calc(var(--spine-x) * 2);
+  block-size: calc(var(--spine-x) * 2);
+  border: 2px solid var(--frx-accent);
+  border-radius: 50%;
+  background: var(--frx-accent);
+  color: #fff;
+  font: 800 0.95rem/1 var(--fx-font-body);
+  box-shadow: 0 0 0 6px var(--hw-ground);
+}
+
+.fxhw-copy {
+  display: grid;
+  gap: 0.85rem;
   justify-items: start;
-  gap: 0.7rem;
-  padding: clamp(1rem, 2.6vw, 1.8rem);
-  opacity: 0;
-  visibility: hidden;
-  transform: translate3d(0, 12px, 0);
-  transition:
-    opacity 0.3s var(--fx-ease-out),
-    transform 0.4s var(--fx-ease-out),
-    visibility 0s linear 0.3s;
+  align-content: center;
+  min-inline-size: 0;
 }
-.fxhb-panel[data-state="before"] {
-  transform: translate3d(0, -12px, 0);
-}
-.fxhb-panel[data-state="on"] {
-  opacity: 1;
-  visibility: visible;
-  transform: none;
-  transition:
-    opacity 0.4s var(--fx-ease-out) 0.12s,
-    transform 0.5s var(--fx-ease-out) 0.12s,
-    visibility 0s;
-}
-.fxhb-kicker {
-  color: var(--fx-blue);
+.fxhw-phase {
+  display: inline-flex;
+  gap: 0.55rem;
+  color: var(--frx-accent-ink);
   font: 700 0.76rem/1 var(--fx-font-body);
-  letter-spacing: 0.14em;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
 }
-.fxhb-title {
+.fxhw-title {
   font-family: var(--fx-font-display);
   font-weight: 800;
   font-stretch: 75%;
   text-transform: uppercase;
-  font-size: clamp(1.8rem, 1.1rem + 2.4vw, 3rem);
-  line-height: 0.92;
+  font-size: clamp(2rem, 1.2rem + 2.6vw, 3.6rem);
+  line-height: 0.94;
   text-wrap: balance;
 }
-.fxhb-body {
+.fxhw-body {
   color: var(--fx-ink-2);
-  font-size: clamp(1rem, 0.95rem + 0.25vw, 1.12rem);
-  line-height: 1.6;
-  max-inline-size: 38rem;
+  font-size: clamp(1.02rem, 0.98rem + 0.3vw, 1.2rem);
+  line-height: 1.62;
+  max-inline-size: 28rem;
 }
-.fxhb-next {
-  margin-block-start: 0.2rem;
-  padding: 0.7rem 1.1rem;
-  border: 1.5px solid var(--fx-ink);
+.fxhw-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0.2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.fxhw-tags li {
+  padding: 0.45rem 0.8rem;
+  border: 1px solid var(--hw-line);
   border-radius: 999px;
-  background: transparent;
-  color: var(--fx-ink);
-  font: 700 0.9rem/1 var(--fx-font-body);
-  cursor: pointer;
-  touch-action: manipulation;
-  transition:
-    background-color 0.25s var(--fx-ease-out),
-    color 0.25s var(--fx-ease-out);
-}
-.fxhb-next:hover {
-  background: var(--hwb-navy);
-  border-color: var(--hwb-navy);
-  color: #fff;
+  background: var(--fx-surface);
+  font: 600 0.82rem/1 var(--fx-font-body);
 }
 
-/* ---- the entrance of an illustration (one-shot; replays whenever its stage becomes the active one) ---- */
-@media (prefers-reduced-motion: no-preference) {
-  .fxhb-layer[data-state="on"] .fxhb-pop {
-    animation: fxhb-pop 0.6s var(--fx-ease-out) backwards;
-    animation-delay: var(--d, 0s);
+.fxhw-visual {
+  min-inline-size: 0;
+}
+.fxhw-frame {
+  position: relative;
+  padding: clamp(0.5rem, 1.6vw, 1.2rem);
+  border: 1px solid #d5e0f7;
+  border-radius: 20px;
+  /* the drawings are designed for a light ground, in both themes */
+  background:
+    radial-gradient(90% 80% at 85% 10%, rgb(47 107 235 / 0.12), transparent 62%),
+    #f8faff;
+  box-shadow: 0 34px 60px -40px rgb(16 40 90 / 0.45);
+}
+.fxhw-svg {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+/* phones: the drawing takes the full width (over the line), so its labels stay legible */
+@media (max-width: 899.98px) {
+  .fxhw-visual {
+    position: relative;
+    z-index: 1;
+    margin-inline-start: calc(-1 * (var(--spine-x) * 2 + 0.75rem));
   }
-  .fxhb-layer[data-state="on"] .fxhb-draw {
-    animation: fxhb-draw 1s ease-out backwards;
-    animation-delay: var(--d, 0s);
+  .fxhw-frame {
+    padding: 0.25rem;
+    border-radius: 16px;
   }
 }
-@keyframes fxhb-pop {
+
+/* ---- desktop: copy and drawing on alternate sides of a central spine --------------------------- */
+@media (min-width: 900px) {
+  .fxhw {
+    --spine-x: 1.35rem;
+  }
+  .fxhw-spine {
+    inset-inline-start: calc(50% - 1.5px);
+  }
+  .fxhw-step {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    column-gap: clamp(5rem, 10vw, 9rem);
+    align-items: center;
+    padding-inline-start: 0;
+  }
+  .fxhw-node {
+    inset-block-start: calc(50% - var(--spine-x));
+    inset-inline-start: calc(50% - var(--spine-x));
+  }
+  .fxhw-copy {
+    justify-self: end;
+  }
+  .fxhw-step:nth-of-type(even) .fxhw-copy {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: start;
+  }
+  .fxhw-step:nth-of-type(even) .fxhw-visual {
+    grid-column: 1;
+    grid-row: 1;
+  }
+}
+
+/* ---- motion (only once the script has armed the section) -------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  .fxhw[data-armed] .fxhw-node {
+    background: var(--hw-ground);
+    border-color: var(--hw-line);
+    color: var(--fx-ink-3);
+    transition:
+      background-color 0.3s var(--fx-ease-out),
+      border-color 0.3s var(--fx-ease-out),
+      color 0.3s var(--fx-ease-out),
+      transform 0.45s var(--fx-ease-spring);
+  }
+  .fxhw[data-armed] .fxhw-step[data-on] .fxhw-node {
+    background: var(--frx-accent);
+    border-color: var(--frx-accent);
+    color: #fff;
+    transform: scale(1.12);
+  }
+
+  .fxhw[data-armed] .fxhw-copy > *,
+  .fxhw[data-armed] .fxhw-frame {
+    opacity: 0;
+    transform: translateY(22px);
+    transition:
+      opacity 0.6s var(--fx-ease-out),
+      transform 0.75s var(--fx-ease-out);
+  }
+  .fxhw[data-armed] .fxhw-frame {
+    transform: translateY(30px) scale(0.97);
+  }
+  .fxhw[data-armed] .fxhw-step[data-in] .fxhw-copy > *,
+  .fxhw[data-armed] .fxhw-step[data-in] .fxhw-frame {
+    opacity: 1;
+    transform: none;
+  }
+  .fxhw-step[data-in] .fxhw-copy > :nth-child(2) { transition-delay: 0.08s; }
+  .fxhw-step[data-in] .fxhw-copy > :nth-child(3) { transition-delay: 0.16s; }
+  .fxhw-step[data-in] .fxhw-copy > :nth-child(4) { transition-delay: 0.24s; }
+
+  /* the drawings: held until their stage arrives */
+  .fxhw[data-armed] .fxhw-step:not([data-in]) :is(.hw-pop, .hw-draw, .hw-grow, .hw-flow) {
+    opacity: 0;
+  }
+  .fxhw-step[data-in] .hw-pop {
+    animation: hw-pop 0.65s var(--fx-ease-out) backwards;
+    animation-delay: var(--d, 0s);
+  }
+  .fxhw-step[data-in] .hw-draw {
+    stroke-dasharray: 1;
+    animation: hw-draw 0.9s ease-out backwards;
+    animation-delay: var(--d, 0s);
+  }
+  .fxhw-step[data-in] .hw-grow {
+    transform-box: fill-box;
+    transform-origin: left;
+    animation: hw-grow 0.9s var(--fx-ease-out) backwards;
+    animation-delay: var(--d, 0s);
+  }
+  .fxhw-step[data-in] .hw-flow {
+    stroke-dasharray: 5 120;
+    animation: hw-flow 2.4s linear infinite;
+    animation-delay: calc(var(--d, 0s) + 1s);
+  }
+  .fxhw-step[data-in] .hw-beat {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: hw-beat 2.2s ease-in-out infinite;
+  }
+}
+/* with no motion, the travelling dashes are simply not drawn */
+.hw-flow {
+  stroke-dasharray: 0 999;
+}
+@keyframes hw-pop {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(12px);
   }
 }
-@keyframes fxhb-draw {
+@keyframes hw-draw {
   from {
     stroke-dashoffset: 1;
   }
 }
-
-/* ---- desktop: a vertical selector with a blue progress rail, beside the card -------------- */
-@media (min-width: 1024px) {
-  .fxhb-stage {
-    grid-template-columns: minmax(16rem, 21rem) minmax(0, 1fr);
-    gap: clamp(1.5rem, 3vw, 3rem);
-    align-items: stretch;
-  }
-  .fxhb-nav {
-    display: grid;
-    grid-template-columns: 4px minmax(0, 1fr);
-    gap: 1rem;
-    align-content: center;
-  }
-  .fxhb-rail {
-    display: block;
-    position: relative;
-    border-radius: 2px;
-    background: var(--fx-line);
-  }
-  .fxhb-rail i {
-    position: absolute;
-    inset: 0;
-    border-radius: 2px;
-    background: linear-gradient(180deg, var(--fx-blue), #8fc2ff);
-    transform-origin: top;
-    transform: scaleY(var(--p, 0.2));
-    transition: transform 0.55s var(--fx-ease-out);
-  }
-  .fxhb-tabs {
-    flex-direction: column;
-    overflow: visible;
-    gap: 0.35rem;
-    margin: 0;
-    padding: 0;
-  }
-  .fxhb-tab {
-    justify-content: flex-start;
-    inline-size: 100%;
-    min-block-size: 3.6rem;
-    padding: 0.8rem 1.1rem;
-    border: 1px solid transparent;
-    border-radius: var(--fx-radius-3, 8px);
-    font-size: 1.04rem;
-    white-space: normal;
-    text-wrap: balance;
-  }
-  .fxhb-t {
-    flex: 1 1 auto;
-    min-inline-size: 0;
-  }
-  .fxhb-tab:hover {
-    background: rgb(47 123 240 / 0.08);
-    border-color: rgb(47 123 240 / 0.28);
-  }
-  .fxhb-tab[data-done="true"] .fxhb-n {
-    color: var(--fx-ink-3);
-  }
-  .fxhb-tab[data-on="true"] {
-    box-shadow: 0 14px 30px -18px rgb(4 40 110 / 0.7);
-  }
-  .fxhb-card {
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-    align-items: stretch;
-  }
-  .fxhb-art {
-    aspect-ratio: auto;
-    min-block-size: 22rem;
-    border-block-end: 0;
-    border-inline-end: 1px solid var(--fx-line);
-  }
-  .fxhb-panel {
-    align-content: center;
+@keyframes hw-grow {
+  from {
+    transform: scaleX(0);
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .fxhb-rail i,
-  .fxhb-tab,
-  .fxhb-next,
-  .fxhb-layer,
-  .fxhb-panel {
-    transition: none;
+@keyframes hw-flow {
+  from {
+    stroke-dashoffset: 5;
+  }
+  to {
+    stroke-dashoffset: -120;
+  }
+}
+@keyframes hw-beat {
+  50% {
+    transform: scale(1.12);
+    opacity: 0.65;
   }
 }
 
-/* dark mode: a cool navy panel (the palette surface can be a warm brown, which this section must not show) */
-:root[data-theme="dark"] .fxhb-card {
-  background: #0e1526;
-  border-color: color-mix(in srgb, #8fb4ff 22%, transparent);
-}
-
-/* =============================================================================================
-   STORY MODE — set by script on desktop. The section is pinned (by ScrollTrigger) and fills the screen:
-   a heading, a horizontal line with five stations, and the stage (illustration + text) beneath it.
-   ============================================================================================= */
-.fxhb[data-mode="story"] {
-  min-block-size: 100vh;
-  min-block-size: 100svh;
-  display: flex;
-  align-items: center;
-  padding-block: 5.2rem 1.6rem;
-}
-.fxhb[data-mode="story"] .fxhb-pin {
-  inline-size: 100%;
-}
-.fxhb[data-mode="story"] .fxhb-head {
-  margin-block-end: clamp(0.8rem, 2.2vh, 1.6rem);
-}
-.fxhb[data-mode="story"] .fxhb-h {
-  font-size: clamp(2.6rem, 1rem + 4vw, 4.6rem);
-}
-.fxhb[data-mode="story"] .fxhb-stage {
-  grid-template-columns: minmax(0, 1fr);
-  gap: clamp(1rem, 3vh, 2rem);
-}
-.fxhb[data-mode="story"] .fxhb-nav {
-  display: block;
-  position: relative;
-}
-.fxhb[data-mode="story"] .fxhb-rail {
-  display: none;
-}
-/* the line: inset so that it passes through the centre of the first and last station */
-.fxhb[data-mode="story"] .fxhb-track {
-  display: block;
-  position: absolute;
-  inset-inline: calc(50% / var(--n));
-  inset-block-start: 2px;
-  block-size: 40px;
-  pointer-events: none;
-}
-.fxhb-track svg {
-  display: block;
-  inline-size: 100%;
-  block-size: 100%;
-  overflow: visible;
-}
-.fxhb-base,
-.fxhb-fill {
-  fill: none;
-  stroke-linecap: round;
-}
-.fxhb-base {
-  stroke: var(--fx-line-strong);
-  stroke-width: 4px;
-}
-.fxhb-fill {
-  stroke: var(--fx-blue);
-  stroke-width: 5px;
-}
-.fxhb-dot {
-  position: absolute;
-  inset-block-start: 13px;
-  inset-inline-start: 0;
-  inline-size: 14px;
-  block-size: 14px;
-  border-radius: 50%;
-  background: #fff;
-  border: 3px solid var(--fx-blue);
-  box-shadow: 0 0 0 6px rgb(47 123 240 / 0.2);
-  will-change: transform, left;
-}
-.fxhb[data-mode="story"] .fxhb-tabs {
-  display: grid;
-  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
-  gap: 0;
-  margin: 0;
-  padding: 0;
-  overflow: visible;
-}
-.fxhb[data-mode="story"] .fxhb-tab {
-  flex-direction: column;
-  justify-content: flex-start;
-  align-items: center;
-  gap: 0.7rem;
-  inline-size: auto;
-  min-block-size: 0;
-  padding: 0 0.5rem 0.2rem;
-  border: 0;
-  border-radius: var(--fx-radius-3, 8px);
-  background: transparent;
-  color: var(--fx-ink-3);
-  box-shadow: none;
-  text-align: center;
-  scroll-snap-align: none;
-}
-.fxhb[data-mode="story"] .fxhb-tab:hover {
-  background: transparent;
-  color: var(--fx-ink);
-}
-.fxhb[data-mode="story"] .fxhb-tab[data-on="true"] {
-  background: transparent;
-  color: var(--fx-ink);
-  box-shadow: none;
-}
-.fxhb[data-mode="story"] .fxhb-n {
-  display: grid;
-  place-items: center;
-  position: relative;
-  z-index: 1;
-  inline-size: 44px;
-  block-size: 44px;
-  border-radius: 50%;
-  border: 2.5px solid var(--fx-line-strong);
-  background: var(--hwb-bg);
-  color: var(--fx-ink-2);
-  font-size: 0.9rem;
-  font-weight: 800;
-  transition:
-    background-color 0.3s var(--fx-ease-out),
-    border-color 0.3s var(--fx-ease-out),
-    color 0.3s var(--fx-ease-out),
-    transform 0.35s var(--fx-ease-out),
-    box-shadow 0.35s var(--fx-ease-out);
-}
-.fxhb[data-mode="story"] .fxhb-tab[data-done="true"] .fxhb-n {
-  background: var(--fx-blue);
-  border-color: var(--fx-blue);
-  color: #fff;
-}
-.fxhb[data-mode="story"] .fxhb-tab[data-on="true"] .fxhb-n {
-  background: var(--hwb-navy);
-  border-color: var(--fx-blue);
-  color: #fff;
-  transform: scale(1.14);
-  box-shadow: 0 0 0 6px rgb(47 123 240 / 0.22);
-}
-:root[data-theme="dark"] .fxhb[data-mode="story"] .fxhb-tab[data-on="true"] .fxhb-n {
-  background: #fff;
-  color: var(--hwb-navy);
-}
-.fxhb[data-mode="story"] .fxhb-t {
-  flex: none;
-  font-size: 0.98rem;
-  line-height: 1.2;
-  text-wrap: balance;
-}
-.fxhb[data-mode="story"] .fxhb-card {
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-}
-.fxhb[data-mode="story"] .fxhb-art {
-  min-block-size: clamp(15rem, 40vh, 26rem);
-}
-.fxhb[data-mode="story"] .fxhb-panel {
-  align-content: center;
-}
-.fxhb[data-mode="story"] .fxhb-next {
-  display: none;
-}
-@media (prefers-reduced-motion: reduce) {
-  .fxhb-n {
-    transition: none;
+/* phones: the drawings arrive once and then rest, so nothing repaints in a loop while scrolling */
+@media (max-width: 767.98px) {
+  .fxhw-step[data-in] .hw-flow {
+    animation: none;
+    stroke-dasharray: 0 999;
+  }
+  .fxhw-step[data-in] .hw-beat {
+    animation: none;
   }
 }

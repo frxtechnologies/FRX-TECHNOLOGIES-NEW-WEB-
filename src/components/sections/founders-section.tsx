@@ -1,4 +1,6 @@
 import Image from "next/image";
+import Link from "next/link";
+import { founderSlug } from "@/lib/site";
 import type { PublicFounder } from "@/lib/content/types";
 import { Squiggle } from "@/components/art/characters";
 
@@ -60,7 +62,9 @@ export function FoundersSection({ founders, compact = false }: { founders: Publi
                 </div>
               </div>
               <div className="fxf-meta">
-                <h3 className="fxf-name fx-d3 fx-up">{f.name}</h3>
+                <h3 className="fxf-name fx-d3 fx-up">
+                  {founderSlug(f.name) ? <Link href={`/about/${founderSlug(f.name)}`}>{f.name}</Link> : f.name}
+                </h3>
                 <p className="fx-label fxf-role">{f.role}</p>
               </div>
             </article>
