@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef } from "react";
-import { usePathname } from "next/navigation";
+import { useRoutePath } from "@/lib/use-route-path";
 import { gsap } from "@/lib/gsap";
 import { NAV_LINKS, SOCIAL } from "@/lib/site";
 import { ThemeSwitcher } from "./theme-switcher";
@@ -25,7 +25,7 @@ export function MobileMenu({
   const root = useRef<HTMLDivElement>(null);
   const tl = useRef<gsap.core.Timeline | null>(null);
   const ctx = useRef<gsap.Context | null>(null);
-  const pathname = usePathname();
+  const pathname = useRoutePath();
   const previouslyFocused = useRef<HTMLElement | null>(null);
 
   /**

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { usePathname } from "next/navigation";
+import { useRoutePath } from "@/lib/use-route-path";
 import { NAV_LINKS } from "@/lib/site";
 import { FrxLogo } from "@/components/brand/frx-logo";
 import { ThemeSwitcher } from "./theme-switcher";
@@ -21,7 +21,7 @@ import { ArrowIcon } from "@/components/ui/icons";
 export function Navbar() {
   const [compact, setCompact] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const pathname = usePathname();
+  const pathname = useRoutePath();
   const ref = useRef<HTMLElement>(null);
 
   // Interior pages have no full-height hero, so they start compact.
